@@ -75,6 +75,16 @@ export function construireUrl(reglages, lotLibelle) {
  * attendu — un échec de comptage ne doit jamais priver un participant du
  * formulaire.
  *
+ * POURQUOI « noopener » N'EST PAS PASSÉ EN OPTION
+ * La spécification HTML impose à `window.open` de renvoyer null dès que
+ * l'option « noopener » est demandée (« noreferrer » l'implique), que l'onglet
+ * se soit ouvert ou non. Avec `window.open(url, '_blank', 'noopener,noreferrer')`
+ * le retour était donc TOUJOURS null, et l'appelant annonçait un blocage à
+ * chaque participant, même quand le formulaire s'ouvrait normalement.
+ * On ouvre donc sans option, puis on coupe le lien avec la page d'origine :
+ * même protection, mais la référence renvoyée reste exploitable et null
+ * redevient le signe d'un vrai blocage.
+ *
  * @param {{mailchimpUrl: string, mailchimpParamLot: ?string}} reglages
  * @param {?string} lotLibelle
  * @returns {{url: string, ouvert: boolean}} ouvert vaut false si le navigateur
@@ -84,7 +94,15 @@ export function ouvrirFormulaire(reglages, lotLibelle) {
   const url = construireUrl(reglages, lotLibelle);
   if (!url) return { url: '', ouvert: false };
 
-  const fenetre = window.open(url, '_blank', 'noopener,noreferrer');
+  const fenetre = window.open(url, '_blank');
+  if (fenetre) {
+    try {
+      // Le formulaire ne doit pas pouvoir piloter la borne via window.opener.
+      fenetre.opener = null;
+    } catch {
+      // Navigateur qui refuse l'affectation : l'onglet est ouvert, c'est l'essentiel.
+    }
+  }
 
   // Volontairement non attendu (« fire and forget »).
   void incrementerRedirection();
