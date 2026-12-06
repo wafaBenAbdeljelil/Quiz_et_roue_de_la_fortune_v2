@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Quiz et roue de la fortune du CRAAQ — Centre de référence en agriculture et agroalimentaire du Québec.">
+<meta name="robots" content="noindex">
+<title>Quiz et roue de la fortune — CRAAQ</title>
+<link rel="icon" href="assets/logo-craaq.png">
+<link rel="stylesheet" href="src/ui/theme.css">
+<link rel="stylesheet" href="src/ui/client.css">
+</head>
+<body>
+
+<div class="coque">
+  <div class="carte">
+
+    <header class="entete">
+      <img src="assets/logo-craaq.png" alt="CRAAQ" width="731" height="225">
+      <div class="titre">Quiz et roue de la fortune</div>
+    </header>
+
+    <main class="contenu" id="contenu">
+
+      <!-- ====================== CHARGEMENT ====================== -->
+      <section data-ecran="chargement">
+        <div class="interieur centre">
+          <div class="chargement">
+            <div class="rouet" aria-hidden="true"></div>
+            <p role="status" aria-live="polite">Chargement du quiz…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== INDISPONIBLE ====================== -->
+      <section data-ecran="indisponible" class="cache">
+        <div class="interieur">
+          <div class="indisponible">
+            <div class="emoji" aria-hidden="true">&#9888;&#65039;</div>
+            <h1>Quiz momentanément indisponible</h1>
+            <p class="intro" id="indisponible-message"></p>
+            <div class="actions">
+              <button class="bouton principal" id="indisponible-reessayer" type="button">Réessayer</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== ACCUEIL ====================== -->
+      <section data-ecran="accueil" class="cache">
+        <div class="interieur centre">
+          <h1 id="accueil-titre"></h1>
+          <p class="intro" id="accueil-texte"></p>
+          <div class="actions">
+            <button class="bouton principal" id="accueil-commencer" type="button">
+              Commencer <span aria-hidden="true">&#9654;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== QUIZ ====================== -->
+      <section data-ecran="quiz" class="cache">
+        <div class="interieur">
+          <div class="progression">
+            <span id="quiz-numero"></span>
+            <span id="quiz-score"></span>
+          </div>
+          <div class="barre"><i id="quiz-barre"></i></div>
+          <h1 class="question" id="quiz-question"></h1>
+          <div class="options" id="quiz-options" role="group" aria-labelledby="quiz-question"></div>
+          <div class="detail cache" id="quiz-detail" role="status" aria-live="polite"></div>
+          <div class="actions cache" id="quiz-suite">
+            <button class="bouton principal" id="quiz-suivant" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== RÉSULTAT ====================== -->
+      <section data-ecran="resultat" class="cache">
+        <div class="interieur centre">
+          <p class="score" id="resultat-score"></p>
+          <p class="score-detail" id="resultat-pourcentage"></p>
+          <p class="intro" id="resultat-message" style="margin-top:var(--espace-3)"></p>
+          <div class="actions">
+            <button class="bouton principal" id="resultat-suite" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== ROUE ====================== -->
+      <section data-ecran="roue" class="cache">
+        <div class="interieur centre">
+          <h1>Tournez la roue!</h1>
+          <p class="intro" style="margin-bottom:0">Bonne chance!</p>
+          <div class="scene">
+            <div class="pointeur" aria-hidden="true"></div>
+            <canvas id="roue-canvas" role="img" aria-label="Roue de la fortune"></canvas>
+            <div class="moyeu" aria-hidden="true">
+              <img src="assets/logo-craaq-moyeu.jpg" alt="" width="388" height="388">
+            </div>
+          </div>
+          <div class="actions">
+            <button class="bouton accent" id="roue-tourner" type="button">TOURNER</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== REDIRECTION MAILCHIMP ====================== -->
+      <section data-ecran="redirection" class="cache">
+        <div class="interieur centre">
+          <h1 id="redirection-titre"></h1>
+
+          <div class="bandeau-lot cache" id="redirection-lot">
+            <span class="etiquette">Votre prix</span>
+            <span class="valeur" id="redirection-lot-valeur"></span>
+          </div>
+
+          <p class="intro" id="redirection-texte"></p>
+          <div class="avis attention cache" id="redirection-avis"></div>
+
+          <div class="actions">
+            <button class="bouton principal" id="redirection-aller" type="button"></button>
+          </div>
+          <div class="actions" style="margin-top:var(--espace-2)">
+            <button class="bouton discret" id="redirection-terminer" type="button">Terminer</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="pied">
+      <a id="lien-craaq" href="https://craaq.qc.ca" target="_blank" rel="noopener noreferrer">
+        craaq.qc.ca
+      </a>
+      <span class="version" id="pied-version"></span>
+    </footer>
+
+  </div>
+</div>
+
+<!-- Modale de résultat de la roue -->
+<div class="voile" id="modale-roue" role="dialog" aria-modal="true" aria-labelledby="modale-lot">
+  <div class="modale">
+    <div class="emoji" id="modale-emoji" aria-hidden="true">&#127881;</div>
+    <p class="etiquette" id="modale-etiquette"></p>
+    <p class="lot" id="modale-lot"></p>
+    <button class="bouton principal" id="modale-bouton" type="button">Continuer</button>
+  </div>
+</div>
+
+<script type="module" src="src/app/client.js"></script>
+</body>
+</html>

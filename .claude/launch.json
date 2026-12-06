@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "quiz",
-      "url": "http://localhost:8123",
+      "url": "http://127.0.0.1:8123",
       "port": 8123
     }
   ]

@@ -1,46 +1,91 @@
 # Quiz et roue de la fortune — CRAAQ
 
-Application autonome en un seul fichier : [`quiz-et-roue-de-la-fortune.html`](quiz-et-roue-de-la-fortune.html).
-Aucune installation, aucune connexion requise — le fichier s'ouvre directement dans un navigateur.
+Application web du CRAAQ : un quiz, une roue de la fortune, puis une redirection
+vers le formulaire d’inscription Mailchimp.
 
-- [`PRD.md`](PRD.md) — spécification fonctionnelle
-- [`guide-utilisation.md`](guide-utilisation.md) — guide pour l'équipe
+> **Version 2.0 — branche `developpement`.**
+> La version 1.0 reste en ligne depuis la branche `main`
+> (<https://wafabenabdeljelil.github.io/Quiz_et_roue_de_la_fortune/>) et n’est pas
+> touchée par cette branche. Voir [`CHANGELOG.md`](CHANGELOG.md).
 
-## Publication sur GitHub Pages
+## Ce qui change par rapport à la version 1.0
 
-Le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publie le site à chaque
-push sur `main`. Il copie `quiz-et-roue-de-la-fortune.html` vers `index.html` au moment du
-déploiement : le HTML n'existe donc qu'en un seul exemplaire dans le dépôt, et il n'y a jamais
-deux versions à garder synchronisées.
+| | Version 1.0 | Version 2.0 |
+|---|---|---|
+| Configuration | `localStorage`, par appareil | Base PostgreSQL distante (Supabase) |
+| Stock des lots | décompté par navigateur | décompté globalement, de façon atomique |
+| Prospects | formulaire interne + export CSV | **supprimés** — Mailchimp est l’unique référentiel |
+| Administration | onglet de la même page, mot de passe dans le code | page séparée `/admin/`, Supabase Auth |
+| Code | un fichier HTML de 2 678 lignes | modules ES séparés, sans build |
+| Version affichée | en commentaire | champ `app_config.version`, affiché en pied de page |
 
-Adresse publique une fois la publication activée :
-`https://wafabenabdeljelil.github.io/Quiz_et_roue_de_la_fortune/`
+## Structure du dépôt
 
-### Activation, une seule fois
+```
+index.html                  Interface cliente (accueil → quiz → roue → redirection)
+admin/index.html            Interface d’administration (URL dédiée)
+assets/                     Logos CRAAQ
+src/
+  config/                   Paramètres de connexion et constantes
+  data/                     Accès aux données (Supabase) — seul endroit qui parle au réseau
+  domaine/                  Règles métier pures (quiz, roue, validation)
+  integrations/mailchimp.js Construction de l’URL de redirection et comptage
+  ui/                       Feuilles de style, utilitaires DOM, rendu de la roue
+  app/                      Orchestration : client.js et admin.js
+supabase/migrations/        Schéma, politiques RLS, fonctions et données initiales
+outils/                     Serveur de développement et doublures d’aperçu (jamais déployés)
+docs/                       Architecture, modèle de données, intégrations, déploiement
+```
 
-1. Le dépôt doit être **public** (Settings → General → Danger Zone → Change visibility).
-2. Settings → Pages → **Source : GitHub Actions**.
-3. Pousser sur `main`. L'onglet Actions montre le déploiement ; la page est en ligne au bout
-   d'une à deux minutes.
+Aucune dépendance npm, aucun bundler. Une seule bibliothèque externe, chargée
+depuis un CDN à version épinglée : `@supabase/supabase-js@2.119.2`, justifiée par
+la gestion des sessions d’authentification.
 
-## Limites à connaître avant de diffuser le lien
+## Installation
 
-**Les données restent dans le navigateur du visiteur.** L'application n'a pas de serveur : la
-configuration et les prospects sont écrits dans le `localStorage` du navigateur qui affiche la
-page. Conséquences dès que le lien est partagé largement :
+1. **Créer un projet Supabase** (<https://supabase.com>), région Canada de préférence.
+2. Dans l’éditeur SQL du projet, exécuter dans l’ordre :
+   - `supabase/migrations/0001_schema_initial.sql`
+   - `supabase/migrations/0002_donnees_initiales.sql`
+3. Créer au moins un compte d’administration : **Authentication → Users → Add user**
+   (courriel + mot de passe, « Auto Confirm User » activé).
+4. Renseigner `src/config/supabase.js` avec l’URL du projet et la clé **anon**
+   (Project Settings → API). Cette clé est publique par conception ; la clé
+   `service_role` ne doit jamais apparaître dans ce dépôt.
 
-- les coordonnées saisies par un visiteur **n'apparaissent pas** dans l'onglet Admin des autres
-  appareils — impossible de centraliser la collecte de prospects ;
-- les quantités de lots sont décomptées **par appareil**, donc un lot limité à 2 exemplaires peut
-  être gagné par un nombre illimité de personnes ;
-- la règle « une participation par personne » ne s'applique qu'à l'échelle d'un navigateur.
+Détails : [`docs/configuration-supabase.md`](docs/configuration-supabase.md).
 
-L'application est conçue pour un usage **borne / kiosque** : un appareil tenu par l'équipe lors
-d'un événement, sur lequel l'admin exporte ensuite les prospects en CSV. Pour une vraie collecte
-en ligne, il faut un service externe de captation.
+## Développement local
 
-**Le mot de passe administrateur est lisible dans le code source** (`craaq2026` au premier
-lancement, ainsi que le mot de passe fixe d'autorisation d'effacement). Sur un dépôt public,
-n'importe qui peut donc ouvrir le panneau Admin et modifier questions, lots et formulaires sur
-son propre appareil. Le changer depuis l'onglet Réglages ne protège que l'appareil courant : la
-valeur initiale reste dans le fichier.
+```bash
+python3 outils/serveur-local.py 8123
+```
+
+- <http://127.0.0.1:8123/> — l’application réelle, reliée au projet Supabase configuré ;
+- <http://127.0.0.1:8123/admin/> — l’administration ;
+- <http://127.0.0.1:8123/apercu/> — **aperçu sans base de données** : le serveur de
+  développement substitue des doublures aux services d’accès aux données, ce qui
+  permet de parcourir tout le quiz hors ligne. Mot de passe d’administration de
+  l’aperçu : `apercu`. Ajouter `?panne=1` pour vérifier l’écran d’indisponibilité.
+
+Les doublures vivent dans `outils/apercu/` et ne sont jamais publiées.
+
+## Déploiement
+
+Voir [`docs/deploiement.md`](docs/deploiement.md). En résumé : la version 2.0 doit
+être publiée depuis **un dépôt distinct** de celui de la production, car GitHub Pages
+ne sert qu’un site par dépôt. Le workflow
+[`.github/workflows/pages-v2.yml`](.github/workflows/pages-v2.yml) est volontairement
+en déclenchement manuel et refuse de s’exécuter dans le dépôt de production.
+
+## Documentation
+
+- [`CHANGELOG.md`](CHANGELOG.md) — changements de la version 2.0
+- [`docs/architecture.md`](docs/architecture.md) — architecture et décisions
+- [`docs/modele-de-donnees.md`](docs/modele-de-donnees.md) — tables, RLS, fonctions
+- [`docs/configuration-supabase.md`](docs/configuration-supabase.md) — mise en place
+- [`docs/integration-mailchimp.md`](docs/integration-mailchimp.md) — redirection et lot gagné
+- [`docs/deploiement.md`](docs/deploiement.md) — publication GitHub Pages
+- [`docs/limites.md`](docs/limites.md) — limites techniques connues
+- [`guide-utilisation.md`](guide-utilisation.md) — guide pour l’équipe
+- [`PRD.md`](PRD.md) — spécification fonctionnelle de la version 1.0 (référence historique)

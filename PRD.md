@@ -1,5 +1,11 @@
 # PRD — Quiz et roue de la fortune (CRAAQ)
 
+> **Document historique — spécification de la version 1.0**, toujours en
+> production sur la branche `main`. La version 2.0 s'en écarte sur plusieurs
+> points : plus de formulaire interne ni de prospects, configuration en base
+> distante, administration sur une URL dédiée. Voir [`CHANGELOG.md`](CHANGELOG.md)
+> et [`docs/architecture.md`](docs/architecture.md).
+
 > **Statut : validé et implémenté** · Version 1.1 · Validé le 2026-08-11 · Dernière mise à jour : 2026-08-11
 >
 > Ce document est la **source de vérité unique** du produit. Toute décision, modification ou

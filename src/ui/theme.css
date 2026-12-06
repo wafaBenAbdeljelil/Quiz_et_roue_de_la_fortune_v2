@@ -1,0 +1,314 @@
+/* =============================================================================
+   CRAAQ — Quiz et roue de la fortune — v2
+   Socle commun : jetons de design, typographie fluide, composants partagés.
+   Identité visuelle reprise de la version 1.0 (PRD §7.6).
+   ========================================================================== */
+
+:root {
+  /* ----- Couleurs ----- */
+  --vert: #2E6B3E;
+  --vert-fonce: #1E4A2A;
+  --vert-tres-fonce: #142F1A;
+  --lime: #A2D95A;
+  --lime-fonce: #6FA22B;
+  --creme: #F3F7EC;
+  --creme-bordure: #D9E2CF;
+  --encre: #1E3A16;
+  --gris: #5C6660;
+  --dore: #E0A82E;
+  --erreur: #C0492F;
+  --erreur-fond: #F8E9E5;
+  --succes-fond: #EAF5DA;
+  --attention-fond: #FDF0D9;
+  --blanc: #FFFFFF;
+
+  /* ----- Rayons ----- */
+  --rayon-s: 10px;
+  --rayon-m: 14px;
+  --rayon-l: 26px;
+  --rayon-pilule: 999px;
+
+  /* ----- Rythme vertical, proportionnel à la hauteur disponible -----
+     Les écrans courts resserrent les espacements au lieu de déclencher
+     un défilement. */
+  --espace-1: clamp(4px, 0.6svh, 8px);
+  --espace-2: clamp(8px, 1.2svh, 14px);
+  --espace-3: clamp(12px, 2svh, 22px);
+  --espace-4: clamp(16px, 3svh, 32px);
+
+  /* ----- Typographie fluide ----- */
+  --police: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --txt-xs: clamp(11px, 0.9svh + 0.3vw, 13px);
+  --txt-s: clamp(13px, 1.1svh + 0.35vw, 15px);
+  --txt-m: clamp(15px, 1.4svh + 0.4vw, 17px);
+  --txt-l: clamp(17px, 1.9svh + 0.5vw, 23px);
+  --txt-xl: clamp(22px, 3svh + 0.8vw, 32px);
+  --txt-score: clamp(38px, 7svh + 1vw, 60px);
+
+  /* ----- Élévation ----- */
+  --ombre-carte: 0 24px 60px rgba(0, 0, 0, .35);
+  --ombre-douce: 0 4px 12px rgba(0, 0, 0, .14);
+
+  --transition: .16s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --transition: 0s; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* =============================================================================
+   Réinitialisation et coque applicative
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: var(--txt-m);
+  color: var(--encre);
+  background: radial-gradient(120% 120% at 50% 0%, #295C33 0%, #1B3F24 55%, var(--vert-tres-fonce) 100%);
+  background-attachment: fixed;
+  /* Pas de défilement horizontal, jamais. */
+  overflow-x: hidden;
+}
+
+/* La coque occupe exactement la hauteur visible, barres de navigation mobiles
+   comprises (dvh), et ne déborde pas. */
+.coque {
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0px, 1.5svh, 18px) clamp(0px, 2vw, 18px);
+}
+
+.carte {
+  width: min(960px, 100%);
+  max-height: 100%;
+  background: var(--creme);
+  border-radius: var(--rayon-l);
+  box-shadow: var(--ombre-carte);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.carte.large { width: min(1240px, 100%); }
+
+/* Sur très petit écran, la carte prend tout : pas de rayon ni de marge perdue. */
+@media (max-width: 560px), (max-height: 560px) {
+  .coque { padding: 0; }
+  .carte { border-radius: 0; height: 100%; }
+}
+
+/* ----- En-tête ----- */
+.entete {
+  flex: 0 0 auto;
+  background: var(--vert);
+  padding: var(--espace-2) clamp(14px, 3vw, 26px);
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+}
+.entete img { height: clamp(28px, 4.5svh, 46px); width: auto; }
+.entete .titre {
+  color: var(--blanc);
+  font-weight: 800;
+  font-size: var(--txt-s);
+  line-height: 1.2;
+}
+
+/* ----- Contenu : seule zone qui peut défiler, et seulement si nécessaire ----- */
+.contenu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--espace-3) clamp(16px, 4vw, 34px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.interieur { width: 100%; max-width: 660px; margin: 0 auto; }
+.interieur.large { max-width: none; }
+.centre { text-align: center; }
+.cache { display: none !important; }
+
+/* ----- Pied ----- */
+.pied {
+  flex: 0 0 auto;
+  background: #EEF3E6;
+  padding: var(--espace-1) clamp(16px, 4vw, 26px);
+  color: var(--gris);
+  font-size: var(--txt-xs);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pied a { color: var(--vert-fonce); font-weight: 700; text-decoration: none; }
+.pied a:hover, .pied a:focus-visible { text-decoration: underline; }
+.pied .version { font-variant-numeric: tabular-nums; opacity: .8; }
+
+/* =============================================================================
+   Typographie
+   ========================================================================== */
+h1 { margin: 0 0 var(--espace-2); font-size: var(--txt-xl); color: var(--vert-fonce); line-height: 1.15; }
+h2 { margin: 0 0 var(--espace-2); font-size: var(--txt-l); color: var(--vert-fonce); line-height: 1.2; }
+h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fonce); }
+
+.intro { color: var(--gris); font-size: var(--txt-m); line-height: 1.45; margin: 0 0 var(--espace-3); }
+.note { color: var(--gris); font-size: var(--txt-s); line-height: 1.45; }
+
+/* =============================================================================
+   Boutons
+   ========================================================================== */
+.bouton {
+  font: inherit;
+  font-weight: 800;
+  font-size: var(--txt-m);
+  padding: clamp(10px, 1.6svh, 15px) clamp(20px, 4vw, 32px);
+  border: 2px solid transparent;
+  border-radius: var(--rayon-pilule);
+  cursor: pointer;
+  transition: background var(--transition), filter var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  /* Cible tactile confortable, y compris sur borne. */
+  min-height: 44px;
+}
+.bouton.principal { background: var(--vert); color: var(--blanc); }
+.bouton.principal:hover:not([disabled]) { background: var(--vert-fonce); }
+.bouton.accent { background: var(--lime); color: var(--vert-fonce); }
+.bouton.accent:hover:not([disabled]) { filter: brightness(1.06); }
+.bouton.discret { background: #E4EBDA; color: var(--vert-fonce); font-size: var(--txt-s); padding: 10px 18px; }
+.bouton.discret:hover:not([disabled]) { background: #D7E2C8; }
+.bouton.danger { background: var(--erreur); color: var(--blanc); }
+.bouton.danger:hover:not([disabled]) { filter: brightness(1.08); }
+.bouton.petit { font-size: var(--txt-s); padding: 8px 14px; min-height: 36px; }
+.bouton[disabled] { opacity: .5; cursor: default; }
+
+/* Anneau de focus visible au clavier, partout. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--lime-fonce);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.actions {
+  margin-top: var(--espace-3);
+  display: flex;
+  gap: var(--espace-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.actions.gauche { justify-content: flex-start; }
+
+/* =============================================================================
+   Champs de formulaire
+   ========================================================================== */
+.champ { margin-bottom: var(--espace-2); text-align: left; }
+.champ > label, .champ .libelle { display: block; font-weight: 700; font-size: var(--txt-s); margin-bottom: 5px; }
+.champ .aide { font-size: var(--txt-xs); color: var(--gris); margin: -1px 0 5px; }
+.champ input[type=text], .champ input[type=email], .champ input[type=password],
+.champ input[type=number], .champ input[type=url], .champ select, .champ textarea {
+  width: 100%;
+  font: inherit;
+  font-size: var(--txt-m);
+  padding: 11px 13px;
+  border: 2px solid var(--creme-bordure);
+  border-radius: 12px;
+  background: var(--blanc);
+  color: var(--encre);
+}
+.champ textarea { min-height: 80px; resize: vertical; font-size: var(--txt-s); }
+.champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: var(--lime-fonce); }
+.champ.en-erreur input, .champ.en-erreur select, .champ.en-erreur textarea { border-color: var(--erreur); }
+.champ .message-erreur { color: var(--erreur); font-size: var(--txt-xs); font-weight: 700; margin-top: 5px; }
+
+/* =============================================================================
+   Messages
+   ========================================================================== */
+.avis {
+  padding: var(--espace-2) var(--espace-3);
+  border-radius: var(--rayon-s);
+  font-size: var(--txt-s);
+  line-height: 1.45;
+  margin-bottom: var(--espace-2);
+  border-left: 6px solid;
+  text-align: left;
+}
+.avis.info { background: #EEF5E2; border-left-color: var(--lime-fonce); }
+.avis.attention { background: var(--attention-fond); border-left-color: var(--dore); }
+.avis.erreur { background: var(--erreur-fond); border-left-color: var(--erreur); color: #7A2C1C; font-weight: 600; }
+.avis.succes { background: var(--succes-fond); border-left-color: var(--lime-fonce); }
+.avis ul { margin: 6px 0 0; padding-left: 20px; }
+.avis p:first-child { margin-top: 0; }
+.avis p:last-child { margin-bottom: 0; }
+
+/* =============================================================================
+   États de chargement
+   ========================================================================== */
+.chargement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  color: var(--gris);
+  font-size: var(--txt-s);
+}
+.rouet {
+  width: 34px;
+  height: 34px;
+  border: 4px solid var(--creme-bordure);
+  border-top-color: var(--vert);
+  border-radius: 50%;
+  animation: rouet-tourne .8s linear infinite;
+}
+@keyframes rouet-tourne { to { transform: rotate(360deg); } }
+
+/* =============================================================================
+   Modale
+   ========================================================================== */
+.voile {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 30, 12, .72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 18px;
+}
+.voile.visible { display: flex; }
+.modale {
+  background: var(--creme);
+  border-radius: 24px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  text-align: center;
+  padding: var(--espace-4) var(--espace-3);
+  box-shadow: var(--ombre-carte);
+}
+.modale .emoji { font-size: clamp(34px, 6svh, 50px); line-height: 1; }
+.modale .etiquette { color: var(--gris); font-weight: 700; letter-spacing: 1px; font-size: var(--txt-xs); }
+.modale .lot {
+  font-size: var(--txt-xl);
+  font-weight: 900;
+  color: var(--vert);
+  margin: var(--espace-1) 0 var(--espace-2);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}

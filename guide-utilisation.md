@@ -1,93 +1,116 @@
-# Guide d'utilisation — Quiz et roue de la fortune
+# Guide d’utilisation — Quiz et roue de la fortune (version 2.0)
 
-Guide destiné à l'équipe du CRAAQ. Aucune compétence technique n'est requise.
+Guide destiné à l’équipe du CRAAQ. Aucune compétence technique n’est requise.
 
-## 1. Lancer l'application
+> **Ce qui change par rapport à la version précédente**
+> - La configuration est désormais **partagée entre tous les appareils** : vous la
+>   modifiez une fois, toutes les bornes en profitent.
+> - Les quantités de lots sont **comptées globalement**, et non plus par tablette.
+> - L’application **ne collecte plus les coordonnées** des participants :
+>   ils s’inscrivent directement dans Mailchimp. Il n’y a plus de liste de
+>   prospects ni d’export CSV à récupérer.
+> - **Une connexion Internet est nécessaire** pendant tout l’événement.
 
-Ouvrez le fichier **`quiz-et-roue-de-la-fortune.html`** (double-clic). Il s'ouvre dans votre
-navigateur et fonctionne **sans connexion Internet**.
+## 1. Les deux adresses
 
-Pour le kiosque : appuyez sur **F11** (Windows) ou **Ctrl + Cmd + F** (Mac) pour le plein écran.
+| | Adresse |
+|---|---|
+| Le quiz, pour les participants | la page principale de l’application |
+| L’administration, pour l’équipe | la même adresse suivie de **`/admin/`** |
 
-## 2. Avant l'événement : la configuration
+Aucun bouton ne mène de l’une à l’autre : notez l’adresse de l’administration,
+ou mettez-la en favori. Pour une borne, appuyez sur **F11** (Windows) ou
+**Ctrl + Cmd + F** (Mac) pour passer le quiz en plein écran.
 
-Cliquez sur **Admin**, en bas à droite. Mot de passe initial : `craaq2026`
-— **changez-le dès la première utilisation** (onglet Réglages).
+## 2. Se connecter à l’administration
 
-L'onglet **Réglages** permet de tout configurer :
+Ouvrez l’adresse `/admin/` et entrez votre **adresse courriel** et votre **mot de
+passe**. Ces comptes sont créés par la personne responsable technique ; si vous
+n’en avez pas, demandez-le-lui — il n’y a pas de création de compte en ligne.
+
+La section **Mot de passe** vous permet de changer le vôtre.
+
+## 3. Avant l’événement : la configuration
 
 | Section | Ce que vous pouvez faire |
 |---|---|
-| Texte d'accueil et seuil | Modifier le titre, le texte et le pourcentage requis pour débloquer la roue |
-| Questions du quiz | Ajouter, modifier, réordonner ou supprimer des questions |
-| Roue de la fortune | Définir les lots, leur nombre et leur quantité |
-| Formulaire de captation | Choisir les champs demandés aux participants |
-| Mot de passe | Changer le mot de passe administrateur |
-| Données | Exporter ou importer la configuration, effacer les prospects |
+| Statistiques | Voir le nombre de redirections vers Mailchimp |
+| Accueil et seuil | Modifier le titre, le texte, le pourcentage requis, le numéro de version |
+| Questions | Ajouter, modifier, réordonner ou supprimer des questions |
+| Roue de la fortune | Définir les lots, leur quantité, remettre les compteurs à zéro |
+| Mailchimp | Choisir le formulaire d’inscription et la transmission du lot |
+| Mot de passe | Changer le mot de passe de votre compte |
+| Sauvegarde | Exporter ou importer l’ensemble de la configuration |
 
 ### Le jeton `{seuil}`
 
-Dans le texte d'accueil, écrivez **`{seuil}`** à l'endroit où le pourcentage doit apparaître.
-Il se met à jour automatiquement quand vous changez le seuil : vous n'avez jamais à modifier
-le texte pour corriger un pourcentage.
+Dans le texte d’accueil, écrivez **`{seuil}`** à l’endroit où le pourcentage doit
+apparaître. Il se met à jour tout seul quand vous changez le seuil : vous n’avez
+jamais à retoucher le texte pour corriger un pourcentage.
 
 ### Les questions
 
-Pour chaque question : saisissez l'énoncé, puis les options. **Cochez le cercle de la bonne
-réponse.** Chaque option possède son propre texte d'explication, affiché au participant après
-son choix : profitez-en pour expliquer aussi pourquoi une réponse est fausse.
+Pour chaque question : saisissez l’énoncé, puis les options. **Cochez « Bonne »
+en face de la bonne réponse.** Chaque option a son propre texte d’explication,
+affiché au participant après son choix : profitez-en pour expliquer aussi
+pourquoi une réponse est fausse.
+
+N’oubliez pas **Enregistrer les questions** : tant que vous n’avez pas cliqué,
+rien n’est envoyé.
 
 ### La roue
 
-Pour chaque lot, indiquez une **quantité** (par exemple 2 exemplaires) ou cochez **Illimité**.
+Pour chaque lot, indiquez une **quantité totale** ou cochez **Lot illimité**.
 
-> **Règle importante :** au moins un lot doit être **illimité**. Sans cela, l'enregistrement
-> est refusé, car la roue pourrait se retrouver sans aucun lot disponible.
+> **Règle importante :** au moins un lot doit rester **illimité**. Sans cela,
+> l’enregistrement est refusé, car la roue pourrait se retrouver sans aucun lot.
 
-Quand un lot à quantité limitée est épuisé, il disparaît automatiquement de la roue.
-Le bouton **Réinitialiser les quantités** remet tous les compteurs à leur valeur de départ :
-à utiliser avant chaque nouvel événement.
+Un lot épuisé disparaît automatiquement de la roue. **Les quantités sont
+maintenant partagées entre tous les appareils** : « 2 exemplaires » veut dire
+2 au total, et non 2 par tablette.
 
-### Le formulaire
+Le bouton **Réinitialiser les quantités** remet tous les compteurs à leur valeur
+de départ — à faire avant chaque nouvel événement.
 
-Deux versions sont configurables : une **si le quiz est réussi**, une **si le quiz est échoué**.
-Types de champs disponibles : texte simple, courriel, liste déroulante, cases à cocher,
-et case à cocher avec texte personnalisé (pour le consentement).
+### Un lot nommé « Rejouez! »
 
-> Le champ **courriel** est obligatoire et ne peut être supprimé : il sert à reconnaître un
-> participant déjà inscrit et à lui envoyer son prix.
+Tout lot dont le libellé contient « rejou » relance un tour au lieu d’attribuer
+un prix. Pratique pour aérer la roue sans distribuer davantage.
 
-## 3. Pendant l'événement
+## 4. Pendant l’événement
 
-Le participant répond au quiz, découvre son résultat, tourne la roue s'il atteint le seuil,
-puis laisse ses coordonnées. Le message final lui indique qu'il recevra son prix par courriel.
+Le participant répond au quiz, découvre son résultat, tourne la roue s’il
+atteint le seuil, voit son lot, puis clique sur **Recevoir mon prix**. Le
+formulaire Mailchimp s’ouvre dans un nouvel onglet ; il y saisit lui-même ses
+coordonnées.
 
-Une **seule participation par adresse courriel** est acceptée. Si quelqu'un tente de rejouer,
-un message le lui indique et le lot est automatiquement remis en stock.
+L’appareil peut rester ouvert : le bouton **Terminer** ramène à l’accueil et
+rafraîchit les quantités de lots pour le participant suivant.
 
-## 4. Après l'événement
+## 5. Après l’événement
 
-1. Ouvrez **Admin > Prospects**.
-2. Cliquez sur **Exporter en CSV (Excel)** : vous obtenez la liste complète avec les
-   coordonnées, le consentement, le score, les réponses et le lot gagné.
-3. Envoyez leurs prix aux gagnants à partir de cette liste.
-4. Ne sollicitez que les personnes ayant **coché le consentement**.
+1. Les inscriptions sont **dans Mailchimp**, dans l’audience du CRAAQ. C’est la
+   seule source : l’application n’en conserve aucune copie.
+2. La section **Statistiques** vous indique combien de personnes ont cliqué sur
+   le bouton de redirection. Ce chiffre n’est **pas** le nombre d’inscriptions :
+   certaines personnes cliquent sans aller au bout.
+3. Si le lot gagné doit figurer dans Mailchimp, vérifiez avec la personne
+   responsable technique que la section **Mailchimp** est bien configurée pour
+   cela (voir `docs/integration-mailchimp.md`).
 
-## 5. Points de vigilance
+## 6. Points de vigilance
 
-- **Les données sont enregistrées sur l'appareil utilisé**, dans le navigateur. Utilisez le
-  **même appareil et le même navigateur** pendant tout l'événement, et n'effacez pas les
-  données de navigation avant d'avoir exporté le fichier CSV.
-- **Exportez le CSV à la fin de chaque journée**, par précaution.
-- Pour utiliser plusieurs tablettes : configurez-en une, puis **Exportez la configuration** et
-  **Importez-la** sur les autres. Attention, les quantités limitées sont comptées séparément
-  sur chaque appareil : réservez les lots à quantité limitée à un seul appareil.
-- La protection par mot de passe décourage un accès opportuniste, mais ne protège pas contre
-  une personne compétente ayant accès à l'appareil. **Ne laissez pas la tablette sans
-  surveillance** et effacez les données après l'événement.
-
-## 6. Effacer les données
-
-Onglet **Réglages > Données**. Saisissez le mot de passe d'autorisation
-**`suppressiondefinitive`**, puis confirmez. Seuls les prospects sont effacés :
-votre configuration (questions, lots, formulaire) est conservée.
+- **Connexion Internet obligatoire.** Sans réseau, le quiz affiche un message
+  d’indisponibilité. Sur un site incertain, prévoyez un partage de connexion
+  mobile.
+- **Vérifiez le quiz la veille de l’événement**, en l’ouvrant une fois de bout
+  en bout. Cela confirme que tout répond et réveille la base de données si elle
+  s’était mise en veille.
+- **Plusieurs tablettes, une seule configuration** : il n’y a plus rien à
+  recopier d’un appareil à l’autre, et plus de risque de distribuer deux fois le
+  même lot limité.
+- **Exportez la configuration** depuis la section Sauvegarde après une grosse
+  séance de modifications : c’est votre filet de sécurité.
+- L’administration est protégée par un vrai compte, mais **ne laissez pas une
+  session ouverte sur une tablette laissée sans surveillance** : utilisez
+  « Se déconnecter ».

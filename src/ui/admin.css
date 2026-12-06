@@ -1,0 +1,180 @@
+/* =============================================================================
+   Interface d'administration.
+   Contrairement à l'interface cliente, le défilement vertical y est normal :
+   c'est un outil de travail, pas un parcours de borne.
+   ========================================================================== */
+
+.carte.admin { width: min(1240px, 100%); }
+
+.entete .compte {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  color: var(--blanc);
+  font-size: var(--txt-xs);
+}
+.entete .compte .courriel { opacity: .85; overflow-wrap: anywhere; }
+
+/* ----- Disposition : navigation latérale + panneau ----- */
+.disposition { display: flex; gap: var(--espace-3); align-items: flex-start; }
+
+.nav-laterale {
+  flex: 0 0 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: sticky;
+  top: 0;
+  background: var(--blanc);
+  border: 1px solid var(--creme-bordure);
+  border-radius: var(--rayon-m);
+  padding: 9px;
+}
+.nav-item {
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--txt-s);
+  text-align: left;
+  padding: 10px 13px;
+  border: none;
+  border-left: 4px solid transparent;
+  border-radius: var(--rayon-s);
+  background: none;
+  color: var(--gris);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+}
+.nav-item:hover { background: #EEF3E6; color: var(--vert-fonce); }
+.nav-item.actif { background: var(--vert); color: var(--blanc); border-left-color: var(--lime); }
+.nav-compte {
+  flex: 0 0 auto;
+  min-width: 24px;
+  text-align: center;
+  padding: 1px 8px;
+  border-radius: var(--rayon-pilule);
+  background: #EEF3E6;
+  color: var(--vert-fonce);
+  font-size: var(--txt-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.nav-item.actif .nav-compte { background: rgba(255, 255, 255, .22); color: var(--blanc); }
+
+.panneau { flex: 1 1 auto; min-width: 0; }
+
+.section {
+  background: var(--blanc);
+  border: 1px solid var(--creme-bordure);
+  border-radius: var(--rayon-m);
+  padding: var(--espace-3) clamp(14px, 2.5vw, 22px);
+}
+.section.dangereuse { border-color: #E8C4BA; }
+
+.grille-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--espace-2);
+}
+
+/* ----- Éditeurs répétables (questions, lots) ----- */
+.bloc {
+  border: 1px solid var(--creme-bordure);
+  border-radius: var(--rayon-m);
+  padding: var(--espace-2) var(--espace-3);
+  margin-bottom: var(--espace-2);
+  background: #FBFDF8;
+}
+.bloc-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--espace-2);
+}
+.bloc-entete .rang { font-weight: 800; color: var(--vert-fonce); font-size: var(--txt-s); }
+.bloc-outils { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.ligne-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--espace-2);
+  align-items: start;
+  padding: var(--espace-1) 0;
+  border-top: 1px dashed var(--creme-bordure);
+}
+.ligne-option:first-of-type { border-top: none; }
+.ligne-option .marqueur {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--txt-xs);
+  font-weight: 700;
+  color: var(--gris);
+  padding-top: 10px;
+  white-space: nowrap;
+}
+.ligne-option input[type=radio] { width: 20px; height: 20px; }
+
+/* ----- Tuiles de statistiques ----- */
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espace-2);
+}
+.tuile {
+  background: #EEF5E2;
+  border: 1px solid var(--creme-bordure);
+  border-radius: var(--rayon-m);
+  padding: var(--espace-3);
+}
+.tuile .valeur {
+  font-size: clamp(30px, 5svh, 44px);
+  font-weight: 900;
+  color: var(--vert);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tuile .libelle { font-size: var(--txt-s); color: var(--gris); font-weight: 700; margin-top: 6px; }
+
+/* ----- Connexion ----- */
+.connexion { max-width: 380px; margin: 0 auto; }
+
+/* ----- Barre d'état d'enregistrement ----- */
+.barre-etat {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--espace-2);
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--espace-2) 0 0;
+  background: linear-gradient(to top, var(--creme) 70%, transparent);
+}
+
+/* ----- Mobile et tablette ----- */
+@media (max-width: 820px) {
+  .disposition { flex-direction: column; }
+  .nav-laterale {
+    position: static;
+    flex: none;
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 7px;
+    scrollbar-width: thin;
+  }
+  .nav-item { flex: 0 0 auto; border-left: none; border-bottom: 4px solid transparent; }
+  .nav-item.actif { border-left-color: transparent; border-bottom-color: var(--lime); }
+}
+
+/* L'administration peut défiler : on relâche la contrainte de hauteur. */
+body.page-admin .coque { height: auto; min-height: 100dvh; align-items: flex-start; }
+body.page-admin .carte { max-height: none; }
+body.page-admin .contenu { overflow: visible; justify-content: flex-start; }

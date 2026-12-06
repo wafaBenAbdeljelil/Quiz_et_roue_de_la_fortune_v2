@@ -1,0 +1,88 @@
+# =============================================================================
+# Déploiement de la version 2.0 sur GitHub Pages.
+#
+# DÉCLENCHEMENT MANUEL UNIQUEMENT (workflow_dispatch).
+#
+# Pourquoi : GitHub Pages ne sert qu'un seul site par dépôt. Si ce workflow se
+# déclenchait automatiquement dans le dépôt de production
+# (wafaBenAbdeljelil/Quiz_et_roue_de_la_fortune), il écraserait le site
+# actuellement en ligne. La version 2.0 doit vivre dans son propre dépôt.
+#
+# Avant la première utilisation :
+#   1. Créer le dépôt dédié (par exemple wba-quiz/craaq).
+#   2. Settings → Pages → Source : GitHub Actions.
+#   3. Settings → Secrets and variables → Actions → Variables :
+#        SUPABASE_URL       = https://<projet>.supabase.co
+#        SUPABASE_ANON_KEY  = la clé « anon » (publique par conception)
+#      Ne jamais y placer la clé « service_role ».
+#   4. Retirer la garde ci-dessous une fois le dépôt dédié en place.
+# =============================================================================
+name: Publier la version 2.0 sur GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-v2
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Garde-fou : refuse de publier depuis le dépôt de production.
+      - name: Vérifier que ce n'est pas le dépôt de production
+        run: |
+          if [ "${GITHUB_REPOSITORY}" = "wafaBenAbdeljelil/Quiz_et_roue_de_la_fortune" ]; then
+            echo "::error::Ce dépôt héberge la version 1.0 en production."
+            echo "::error::Publier la v2 ici écraserait le site en ligne. Utilisez le dépôt dédié."
+            exit 1
+          fi
+
+      - name: Assembler le site
+        run: |
+          mkdir -p _site
+          cp -R index.html admin assets src _site/
+          # Les outils de développement et les doublures de test ne sont jamais publiés.
+          rm -rf _site/outils
+
+      - name: Injecter les paramètres Supabase
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "::warning::Variables SUPABASE_URL / SUPABASE_ANON_KEY absentes : les valeurs du dépôt sont conservées."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import os, pathlib, re
+          chemin = pathlib.Path('_site/src/config/supabase.js')
+          code = chemin.read_text(encoding='utf-8')
+          code = re.sub(r"(export const SUPABASE_URL = )'[^']*'",
+                        lambda m: m.group(1) + repr(os.environ['SUPABASE_URL']), code)
+          code = re.sub(r"(export const SUPABASE_CLE_ANON = )'[^']*'",
+                        lambda m: m.group(1) + repr(os.environ['SUPABASE_ANON_KEY']), code)
+          chemin.write_text(code, encoding='utf-8')
+          print('Paramètres Supabase injectés.')
+          PY
+
+      - name: Empêcher Jekyll de filtrer les dossiers
+        run: touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
