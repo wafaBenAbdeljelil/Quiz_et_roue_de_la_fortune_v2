@@ -8,14 +8,17 @@
 # (wafaBenAbdeljelil/Quiz_et_roue_de_la_fortune), il écraserait le site
 # actuellement en ligne. La version 2.0 doit vivre dans son propre dépôt.
 #
-# Avant la première utilisation :
-#   1. Créer le dépôt dédié (par exemple wba-quiz/craaq).
-#   2. Settings → Pages → Source : GitHub Actions.
-#   3. Settings → Secrets and variables → Actions → Variables :
-#        SUPABASE_URL       = https://<projet>.supabase.co
-#        SUPABASE_ANON_KEY  = la clé « anon » (publique par conception)
-#      Ne jamais y placer la clé « service_role ».
-#   4. Retirer la garde ci-dessous une fois le dépôt dédié en place.
+# Le dépôt dédié existe depuis le 6 décembre 2026 :
+#   wafaBenAbdeljelil/Quiz_et_roue_de_la_fortune_v2, public, branche par défaut
+#   « developpement », Pages en source « GitHub Actions ». Le site est servi à
+#   https://wafabenabdeljelil.github.io/Quiz_et_roue_de_la_fortune_v2/.
+#
+# La garde ci-dessous est conservée : elle ne vise nommément que le dépôt de
+# production, donc elle laisse passer ici et continue de protéger la v1.
+#
+# Les variables SUPABASE_URL et SUPABASE_ANON_KEY ne sont pas renseignées : les
+# valeurs de src/config/supabase.js s'appliquent et l'étape d'injection se
+# contente d'un avertissement. Ne jamais y placer la clé « service_role ».
 # =============================================================================
 name: Publier la version 2.0 sur GitHub Pages
 
