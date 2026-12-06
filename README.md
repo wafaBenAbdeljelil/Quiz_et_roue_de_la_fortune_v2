@@ -80,10 +80,15 @@ Les doublures vivent dans `outils/apercu/` et ne sont jamais publiées.
 
 ## Déploiement
 
-Voir [`docs/deploiement.md`](docs/deploiement.md). En résumé : la version 2.0 doit
-être publiée depuis **un dépôt distinct** de celui de la production, car GitHub Pages
-ne sert qu’un site par dépôt. Le workflow
-[`.github/workflows/pages-v2.yml`](.github/workflows/pages-v2.yml) est volontairement
+Voir [`docs/deploiement.md`](docs/deploiement.md). GitHub Pages ne servant qu’un
+site par dépôt, la version 2.0 est publiée depuis **un dépôt distinct** de celui de
+la production, `wafaBenAbdeljelil/Quiz_et_roue_de_la_fortune_v2`, à partir de la
+branche `developpement` :
+
+- interface cliente : <https://wafabenabdeljelil.github.io/Quiz_et_roue_de_la_fortune_v2/>
+- administration : <https://wafabenabdeljelil.github.io/Quiz_et_roue_de_la_fortune_v2/admin/>
+
+Le workflow [`.github/workflows/pages-v2.yml`](.github/workflows/pages-v2.yml) reste
 en déclenchement manuel et refuse de s’exécuter dans le dépôt de production.
 
 ## Documentation
