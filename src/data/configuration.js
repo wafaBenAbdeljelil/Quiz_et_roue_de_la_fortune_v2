@@ -43,6 +43,7 @@ function versLot(ligne) {
     ordre: Number(ligne.ordre),
     libelle: ligne.libelle,
     illimite: Boolean(ligne.illimite),
+    rejouer: Boolean(ligne.rejouer),
     quantiteInitiale: ligne.quantite_initiale === null ? null : Number(ligne.quantite_initiale),
     quantiteRestante: ligne.quantite_restante === null ? null : Number(ligne.quantite_restante)
   };
@@ -126,6 +127,7 @@ export async function enregistrerLots(lots) {
         id: lot.id || null,
         libelle: lot.libelle,
         illimite: lot.illimite,
+        rejouer: Boolean(lot.rejouer),
         quantiteInitiale: lot.illimite ? null : lot.quantiteInitiale
       }))
     }),

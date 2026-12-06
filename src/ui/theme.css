@@ -233,6 +233,15 @@ h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fon
 }
 .champ textarea { min-height: 80px; resize: vertical; font-size: var(--txt-s); }
 .champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: var(--lime-fonce); }
+/* Un champ imposé par une case à cocher doit se voir comme tel : la règle
+   ci-dessus fixe fond blanc et encre pleine, qui masquaient le grisage que le
+   navigateur applique par défaut. */
+.champ input:disabled, .champ select:disabled, .champ textarea:disabled {
+  background: var(--creme);
+  border-color: var(--creme-bordure);
+  color: var(--gris);
+  cursor: not-allowed;
+}
 .champ.en-erreur input, .champ.en-erreur select, .champ.en-erreur textarea { border-color: var(--erreur); }
 .champ .message-erreur { color: var(--erreur); font-size: var(--txt-xs); font-weight: 700; margin-top: 5px; }
 
@@ -302,7 +311,6 @@ h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fon
   padding: var(--espace-4) var(--espace-3);
   box-shadow: var(--ombre-carte);
 }
-.modale .emoji { font-size: clamp(34px, 6svh, 50px); line-height: 1; }
 .modale .etiquette { color: var(--gris); font-weight: 700; letter-spacing: 1px; font-size: var(--txt-xs); }
 .modale .lot {
   font-size: var(--txt-xl);

@@ -72,10 +72,26 @@ maintenant partagées entre tous les appareils** : « 2 exemplaires » veut dire
 Le bouton **Réinitialiser les quantités** remet tous les compteurs à leur valeur
 de départ — à faire avant chaque nouvel événement.
 
-### Un lot nommé « Rejouez! »
+### Un choix « Tour supplémentaire »
 
-Tout lot dont le libellé contient « rejou » relance un tour au lieu d’attribuer
-un prix. Pratique pour aérer la roue sans distribuer davantage.
+Cochez **Tour supplémentaire (« rejouer »)** sur un choix pour qu’il relance la
+roue au lieu d’attribuer un prix. Pratique pour aérer la roue sans distribuer
+davantage.
+
+Le libellé devient alors **« Rejouez! »** et le champ se grise : un secteur qui
+fait rejouer l’annonce toujours avec les mêmes mots. Décochez la case pour
+retrouver le texte que vous aviez saisi avant.
+
+L’inverse n’est pas vrai : un choix **nommé** « Rejouez! » mais non coché est un
+lot comme un autre, à remettre au participant.
+
+Ce choix se décompte comme un lot. Avec une quantité totale de 2, deux
+participants au plus pourront rejouer, puis le secteur disparaît de la roue. La
+mention **Restant actuellement** suit ce décompte, qui a lieu dès que la roue
+s’arrête sur le secteur.
+
+Si vous cochez aussi **Lot illimité**, le tour supplémentaire n’est jamais
+décompté et peut ressortir autant de fois que le hasard le veut.
 
 ## 4. Pendant l’événement
 

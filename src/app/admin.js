@@ -23,6 +23,7 @@ import {
   validerReglages, validerQuestions, validerLots
 } from '../domaine/validation.js';
 import { appliquerSeuil } from '../domaine/quiz.js';
+import { LIBELLE_TOUR_SUPPLEMENTAIRE } from '../domaine/roue.js';
 
 const contenu = $('#contenu');
 
@@ -341,6 +342,13 @@ function rendreLots() {
   $('#compte-lots').textContent = String(brouillon.lots.length);
 
   brouillon.lots.forEach((lot, index) => {
+    // Un choix « tour supplémentaire » porte toujours le même libellé. Le texte
+    // qu'il remplace est mis de côté, pour revenir si la case est décochée.
+    if (lot.rejouer && lot.libelle !== LIBELLE_TOUR_SUPPLEMENTAIRE) {
+      if (lot.libelleAvant === undefined) lot.libelleAvant = lot.libelle;
+      lot.libelle = LIBELLE_TOUR_SUPPLEMENTAIRE;
+    }
+
     const bloc = creer('div', 'bloc');
 
     const entete = creer('div', 'bloc-entete');
@@ -359,8 +367,13 @@ function rendreLots() {
 
     const champLibelle = creer('div', 'champ');
     champLibelle.appendChild(creer('label', null, 'Libellé', { for: `lot-libelle-${index}` }));
+    if (lot.rejouer) {
+      champLibelle.appendChild(creer('div', 'aide',
+        'Imposé par « Tour supplémentaire » : décochez la case pour le modifier.'));
+    }
     const libelle = creer('input', null, null, { type: 'text', id: `lot-libelle-${index}` });
     libelle.value = lot.libelle;
+    libelle.disabled = lot.rejouer;
     libelle.addEventListener('input', () => { lot.libelle = libelle.value; });
     champLibelle.appendChild(libelle);
     grille.appendChild(champLibelle);
@@ -382,25 +395,48 @@ function rendreLots() {
 
     bloc.appendChild(grille);
 
-    const champIllimite = creer('div', 'champ');
-    const etiquette = creer('label', null, null, { for: `lot-illimite-${index}` });
-    const case_ = creer('input', null, null, { type: 'checkbox', id: `lot-illimite-${index}` });
-    case_.checked = lot.illimite;
-    case_.style.width = 'auto';
-    case_.style.marginRight = '8px';
-    case_.addEventListener('change', () => {
-      lot.illimite = case_.checked;
-      if (lot.illimite) { lot.quantiteInitiale = null; lot.quantiteRestante = null; }
-      else if (lot.quantiteInitiale === null) { lot.quantiteInitiale = 1; lot.quantiteRestante = 1; }
-      rendreLots();
-    });
-    etiquette.appendChild(case_);
-    etiquette.appendChild(document.createTextNode('Lot illimité'));
-    champIllimite.appendChild(etiquette);
-    bloc.appendChild(champIllimite);
+    const champCases = creer('div', 'champ');
+
+    champCases.appendChild(caseACocher(
+      `lot-illimite-${index}`, 'Lot illimité', lot.illimite,
+      (coche) => {
+        lot.illimite = coche;
+        if (coche) { lot.quantiteInitiale = null; lot.quantiteRestante = null; }
+        else if (lot.quantiteInitiale === null) { lot.quantiteInitiale = 1; lot.quantiteRestante = 1; }
+        rendreLots();
+      }
+    ));
+
+    champCases.appendChild(caseACocher(
+      `lot-rejouer-${index}`, 'Tour supplémentaire (« rejouer »)', lot.rejouer,
+      (coche) => {
+        lot.rejouer = coche;
+        // Au cochage, c'est le rendu qui impose le libellé et met l'ancien de côté.
+        if (!coche) {
+          lot.libelle = lot.libelleAvant ?? '';
+          delete lot.libelleAvant;
+        }
+        rendreLots();
+      }
+    ));
+
+    bloc.appendChild(champCases);
 
     liste.appendChild(bloc);
   });
+}
+
+/** Case à cocher étiquetée, telle qu'utilisée par les blocs de la roue. */
+function caseACocher(id, texte, coche, auChangement) {
+  const etiquette = creer('label', null, null, { for: id });
+  const case_ = creer('input', null, null, { type: 'checkbox', id });
+  case_.checked = Boolean(coche);
+  case_.style.width = 'auto';
+  case_.style.marginRight = '8px';
+  case_.addEventListener('change', () => auChangement(case_.checked));
+  etiquette.appendChild(case_);
+  etiquette.appendChild(document.createTextNode(texte));
+  return etiquette;
 }
 
 function deplacerLot(index, sens) {
@@ -417,6 +453,7 @@ function ajouterLot() {
     ordre: brouillon.lots.length + 1,
     libelle: '',
     illimite: false,
+    rejouer: false,
     quantiteInitiale: 1,
     quantiteRestante: 1
   });
@@ -542,8 +579,8 @@ function exporterConfiguration() {
       mailchimpParamLot: brouillon.mailchimpParamLot
     },
     questions: brouillon.questions.map(({ ordre, enonce, options }) => ({ ordre, enonce, options })),
-    lots: brouillon.lots.map(({ ordre, libelle, illimite, quantiteInitiale }) =>
-      ({ ordre, libelle, illimite, quantiteInitiale }))
+    lots: brouillon.lots.map(({ ordre, libelle, illimite, rejouer, quantiteInitiale }) =>
+      ({ ordre, libelle, illimite, rejouer, quantiteInitiale }))
   }, null, 2);
 
   const lien = creer('a', null, null, {
@@ -571,7 +608,11 @@ async function importerConfiguration(fichier) {
   const reglages = { ...brouillon, ...(donnees.reglages || {}), version: donnees.version || brouillon.version };
   const questions = Array.isArray(donnees.questions) ? donnees.questions : null;
   const lots = Array.isArray(donnees.lots)
-    ? donnees.lots.map((l) => ({ ...l, quantiteRestante: l.illimite ? null : l.quantiteInitiale }))
+    ? donnees.lots.map((l) => ({
+      ...l,
+      rejouer: Boolean(l.rejouer),
+      quantiteRestante: l.illimite ? null : l.quantiteInitiale
+    }))
     : null;
 
   const erreurs = [

@@ -10,6 +10,13 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
 Évolution majeure. La version 1.0.0 reste en production sur `main` et n’est pas modifiée.
 
 ### Ajouté
+- **Case « Tour supplémentaire (« rejouer ») »** sur chaque choix de la roue
+  (colonne `lots.rejouer`, migration 0006). Tomber sur un choix coché relance un
+  tour sans rien attribuer, et **retire un exemplaire du stock** dès l’arrêt de
+  la roue : « Restant actuellement : 2 » devient 1. Le choix quitte la roue une
+  fois épuisé. Coché avec **Lot illimité**, il n’est jamais décompté et peut
+  ressortir indéfiniment. Cocher la case **impose le libellé « Rejouez! »** et
+  grise le champ ; décocher restitue le texte précédent.
 - **Base de données distante (Supabase / PostgreSQL)** : la configuration, les
   questions, les lots, la version et les statistiques y sont centralisés.
   Une modification faite dans l’administration est visible sur tous les appareils.
@@ -47,8 +54,31 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
 - **Compteur de bonnes réponses** : mis à jour dès la réponse, et non à la question suivante.
 - **Libellés de la roue** : ceux de la moitié gauche s’affichaient à l’envers ;
   ils pivotent désormais d’un demi-tour pour rester lisibles sur tout le pourtour.
+- **Modale de résultat de la roue** : l’émoji (🎉 / 🔄) est retiré. La modale
+  s’ouvre sur l’étiquette, puis le lot.
+
+### Corrigé
+- **Bouton de la modale désactivé à tort** : après une attribution de lot qui
+  n’aboutissait pas (lot épuisé ailleurs, réseau indisponible), le bouton restait
+  désactivé. Le tour suivant le reprenait tel quel — « Tourner à nouveau » et
+  « Continuer » apparaissaient alors grisés et ne répondaient plus, même avec du
+  stock en base. Le bouton est désormais réactivé à chaque ouverture de la modale.
+- **Faux avertissement « Le nouvel onglet a été bloqué »** : l’ouverture du
+  formulaire Mailchimp utilisait `window.open(url, '_blank', 'noopener,noreferrer')`.
+  La spécification HTML impose à `window.open` de renvoyer `null` dès que
+  `noopener` est demandé — l’application croyait donc à un blocage à chaque
+  participant, même quand l’onglet s’ouvrait. L’ouverture se fait désormais sans
+  option et le lien avec la page d’origine est coupé juste après
+  (`fenetre.opener = null`) : même protection, et l’avertissement n’apparaît
+  plus que lors d’un blocage réel.
 
 ### Supprimé
+- **Détection du tour supplémentaire par le libellé.** Tout lot contenant
+  « rejou » relançait un tour, sans décompte et sans que l’administration le
+  montre : renommer « Rejouez! » changeait silencieusement son comportement, et
+  un « Rejouez! » limité à 2 exemplaires pouvait sortir indéfiniment. La case à
+  cocher remplace cette règle. La migration 0006 coche les lots existants dont
+  le libellé contient « rejou », pour que rien ne change sans intervention.
 - **Formulaire interne de collecte des coordonnées**, sous ses deux variantes
   (quiz réussi / quiz échoué), ainsi que son moteur de champs dynamiques.
 - **Section « Prospects » de l’administration** : listes, compteurs, export CSV,

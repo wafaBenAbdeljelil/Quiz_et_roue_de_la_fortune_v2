@@ -37,13 +37,19 @@ Contraintes : au moins deux options, exactement une marquée `correcte`, aucun
 | `ordre` | `smallint` | Rang sur la roue ; index unique |
 | `libelle` | `text` | Texte affiché dans le secteur |
 | `illimite` | `boolean` | Si vrai, aucune quantité n’est décomptée |
+| `rejouer` | `boolean` | Si vrai, ce choix relance un tour au lieu d’attribuer un lot |
 | `quantite_initiale` | `integer` | ≥ 1 pour un lot limité, `NULL` sinon |
 | `quantite_restante` | `integer` | Entre 0 et `quantite_initiale`, `NULL` si illimité |
 
 Un déclencheur différé refuse tout état où plus aucun lot n’est illimité.
 
-Un libellé contenant « rejou » (par exemple « Rejouez! ») relance un tour au lieu
-d’attribuer un lot : cette règle vit côté interface (`src/domaine/roue.js`).
+`rejouer` est coché dans l’administration, qui impose alors le libellé
+`Rejouez!` (`LIBELLE_TOUR_SUPPLEMENTAIRE`, dans `src/domaine/roue.js`) et grise
+le champ. La lecture inverse n’existe plus : depuis la migration 0006, le
+libellé n’a aucune influence sur le comportement. Un choix « rejouer » limité se
+décompte par `consommer_lot` comme n’importe quel lot, dès l’arrêt de la roue, et
+quitte la roue une fois à zéro. Coché avec `illimite`, il peut ressortir
+indéfiniment.
 
 ## `statistiques`
 

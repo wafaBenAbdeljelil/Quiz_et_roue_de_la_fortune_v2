@@ -202,23 +202,24 @@ function tournerRoue() {
 }
 
 function afficherResultatRoue(lot) {
-  const rejouer = estRejouer(lot.libelle);
+  const rejouer = estRejouer(lot);
 
-  $('#modale-emoji').textContent = rejouer ? '🔄' : '🎉';
   $('#modale-etiquette').textContent = rejouer ? 'OH!' : 'VOUS AVEZ GAGNÉ :';
   $('#modale-lot').textContent = lot.libelle;
 
+  // Le clone reprend l'état du bouton précédent : un tour interrompu l'avait
+  // laissé désactivé, ce qui grisait « Tourner à nouveau » au tour suivant.
   const bouton = $('#modale-bouton');
   const neuf = bouton.cloneNode(true);
+  neuf.disabled = false;
   bouton.replaceWith(neuf);
 
   if (rejouer) {
+    // Le décompte part dès l'arrêt de la roue, sans attendre le clic : le tour
+    // supplémentaire est acquis au moment où le secteur sort.
+    const decompte = consommerTourSupplementaire(lot);
     neuf.textContent = 'Tourner à nouveau';
-    neuf.addEventListener('click', () => {
-      fermerModale();
-      roue.preparer(lotsDisponibles(etat.configuration.lots));
-      $('#roue-tourner').disabled = false;
-    });
+    neuf.addEventListener('click', () => rejouerUnTour(neuf, decompte));
   } else {
     neuf.textContent = 'Continuer';
     neuf.addEventListener('click', () => attribuerLot(lot, neuf));
@@ -226,6 +227,48 @@ function afficherResultatRoue(lot) {
 
   $('#modale-roue').classList.add('visible');
   neuf.focus();
+}
+
+/**
+ * Retire un exemplaire du choix « tour supplémentaire ».
+ *
+ * Un tour supplémentaire illimité ne se décompte pas. Sinon le stock est
+ * global comme pour les lots : s'il vient d'être épuisé ailleurs, ou si le
+ * réseau est tombé, le tour reste acquis — on ne retire jamais au visiteur
+ * ce que la roue vient de lui montrer — et le choix quitte la roue.
+ */
+async function consommerTourSupplementaire(lot) {
+  if (lot.illimite) return;
+
+  let resultat;
+  try {
+    resultat = await consommerLot(lot.id);
+  } catch {
+    return;
+  }
+
+  if (resultat === null) retirerLot(lot.id);
+  else majStockLocal(resultat);
+}
+
+/**
+ * Relance la roue. On attend le décompte lancé à l'arrêt du tour précédent,
+ * pour que la roue soit redessinée avec le stock à jour : un choix tombé à
+ * zéro ne doit pas réapparaître dans les secteurs.
+ */
+async function rejouerUnTour(bouton, decompte) {
+  bouton.disabled = true;
+  await decompte;
+  fermerModale();
+
+  const restants = lotsDisponibles(etat.configuration.lots);
+  if (restants.length === 0) {
+    // Impossible en principe (au moins un lot illimité est obligatoire).
+    rendreRedirection();
+    return;
+  }
+  roue.preparer(restants);
+  $('#roue-tourner').disabled = false;
 }
 
 function fermerModale() {
@@ -251,6 +294,7 @@ async function attribuerLot(lot, bouton) {
   }
 
   if (resultat === null) {
+    bouton.disabled = false;
     retirerLot(lot.id);
     fermerModale();
 
