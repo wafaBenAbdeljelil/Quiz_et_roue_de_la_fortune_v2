@@ -32,6 +32,7 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
   hors ligne pendant le développement.
 - **Sauvegarde de la configuration** : export et import JSON depuis l’administration.
 
+
 ### Modifié
 - **Architecture** : le fichier unique de 2 678 lignes est éclaté en modules ES
   séparés par responsabilité (`config`, `data`, `domaine`, `integrations`, `ui`, `app`).
@@ -44,6 +45,8 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
   aucun défilement vertical sur les écrans courants.
 - **Logos** : extraits du HTML (base64) vers `assets/`, mis en cache par le navigateur.
 - **Compteur de bonnes réponses** : mis à jour dès la réponse, et non à la question suivante.
+- **Libellés de la roue** : ceux de la moitié gauche s’affichaient à l’envers ;
+  ils pivotent désormais d’un demi-tour pour rester lisibles sur tout le pourtour.
 
 ### Supprimé
 - **Formulaire interne de collecte des coordonnées**, sous ses deux variantes
@@ -60,9 +63,18 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
 - **Écran de confirmation** après le formulaire, devenu sans objet.
 
 ### Sécurité
-- Aucun secret dans le frontend : seule la clé `anon` y figure, protégée par RLS.
+- Aucun secret dans le frontend : seule la clé publique y figure, protégée par RLS.
 - Les deux seules écritures permises à un visiteur anonyme passent par des
   fonctions `SECURITY DEFINER` à portée strictement limitée.
+- **Droits minimaux pour le rôle anonyme** (migration `0003`). PostgreSQL accorde
+  `EXECUTE` à `PUBLIC` sur toute fonction créée, et Supabase accorde d’office à
+  `anon` l’exécution des nouvelles fonctions et tous les droits sur les nouvelles
+  tables : les `GRANT` ciblés de la migration `0001` ne suffisaient donc pas.
+  Constaté en vérifiant le projet réel — avant correctif, un appel anonyme à
+  `reinitialiser_quantites()` répondait `HTTP 204` ; après, `HTTP 401`. Aucune
+  donnée n’était exposée pour autant : RLS bloquait déjà les écritures.
+- **`search_path` épinglé** sur les cinq fonctions qui en manquaient (migration
+  `0004`), ce qui lève l’avertissement « Function Search Path Mutable ».
 - Les contraintes métier (une seule bonne réponse, au moins un lot illimité,
   quantités cohérentes, seuil entre 0 et 100) sont vérifiées à la fois dans
   l’interface et dans PostgreSQL.

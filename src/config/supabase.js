@@ -19,10 +19,10 @@
  */
 
 /* __SUPABASE_URL__ */
-export const SUPABASE_URL = '';
+export const SUPABASE_URL = 'https://ozftmndskbnkowgyjgre.supabase.co';
 
 /* __SUPABASE_ANON_KEY__ */
-export const SUPABASE_CLE_ANON = '';
+export const SUPABASE_CLE_ANON = 'sb_publishable_Kmw08_thDthAeTXxeNQU5g_NByTXtrY';
 
 /** Version épinglée du client officiel, chargée depuis un CDN. */
 export const SUPABASE_VERSION_CLIENT = '2.119.2';

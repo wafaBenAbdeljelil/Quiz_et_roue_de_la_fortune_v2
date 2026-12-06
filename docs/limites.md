@@ -54,12 +54,20 @@ ensemble. Il n’y a pas de rôle « lecture seule » ni de journal des
 modifications. Ajouter des rôles distincts demanderait une table de profils et
 des politiques plus fines.
 
-## 6. Le code SQL n’a pas été exécuté lors de son écriture
+## 6. Deux fonctions sont appelables sans être connecté
 
-Les migrations ont été écrites sans projet Supabase disponible et sans
-PostgreSQL local. Elles doivent être exécutées une première fois dans l’éditeur
-SQL du projet, en suivant [`configuration-supabase.md`](configuration-supabase.md),
-et les éventuelles erreurs corrigées à ce moment-là.
+Le linter de sécurité Supabase signale `consommer_lot` et
+`incrementer_redirection` comme exécutables par le rôle `anon`. **C’est
+volontaire** : ce sont les deux seules écritures dont un visiteur a besoin, et
+les seules qu’il peut déclencher. Elles sont en `security definer` précisément
+pour qu’il n’ait aucun droit d’écriture sur les tables elles-mêmes.
+
+Leur surface est bornée par construction : `consommer_lot` décrémente d’une
+unité un lot encore disponible et ne peut rien faire d’autre ;
+`incrementer_redirection` ajoute 1 à un compteur. Ni l’une ni l’autre n’accepte
+de valeur arbitraire. Un visiteur peut donc gonfler le compteur de redirections
+ou épuiser un stock en appelant la fonction en boucle — un abus sans gravité,
+que seule une limitation de débit ou un jeton de session préviendrait.
 
 ## 7. Dépendance à un CDN
 

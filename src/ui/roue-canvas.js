@@ -74,13 +74,23 @@ export class RoueCanvas {
       ctx.lineWidth = 2;
       ctx.stroke();
 
+      // Le libellé suit le rayon du secteur. Sur la moitié gauche de la roue,
+      // ce même rayon pointe vers la gauche : écrit tel quel, le texte se
+      // retrouve à l'envers. On le fait alors pivoter d'un demi-tour de plus,
+      // et on l'écrit depuis la jante vers le centre (alignement à gauche,
+      // abscisse négative) pour qu'il occupe exactement la même place.
+      const milieu = debut + secteur / 2;
+      const milieuNormalise = ((milieu % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const aGauche = milieuNormalise > Math.PI / 2 && milieuNormalise < (3 * Math.PI) / 2;
+      const abscisse = rayon - taillePolice * 1.4;
+
       ctx.save();
       ctx.translate(rayon, rayon);
-      ctx.rotate(debut + secteur / 2);
-      ctx.textAlign = 'right';
+      ctx.rotate(aGauche ? milieu + Math.PI : milieu);
+      ctx.textAlign = aGauche ? 'left' : 'right';
       ctx.fillStyle = COULEURS_TEXTE[k % COULEURS_TEXTE.length];
       ctx.font = `700 ${taillePolice}px 'Segoe UI', Arial, sans-serif`;
-      this.#ecrireLibelle(this.lots[k].libelle, rayon - taillePolice * 1.4, taillePolice);
+      this.#ecrireLibelle(this.lots[k].libelle, aGauche ? -abscisse : abscisse, taillePolice);
       ctx.restore();
     }
 

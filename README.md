@@ -43,13 +43,20 @@ la gestion des sessions d’authentification.
 
 ## Installation
 
+> **Déjà fait.** Le projet Supabase `craaq-quiz-roue` existe (région
+> `ca-central-1`, forfait gratuit), les quatre migrations y sont exécutées et
+> `src/config/supabase.js` pointe dessus. **Seule l’étape 3 reste à faire.**
+
 1. **Créer un projet Supabase** (<https://supabase.com>), région Canada de préférence.
-2. Dans l’éditeur SQL du projet, exécuter dans l’ordre :
+2. Exécuter dans l’ordre, dans l’éditeur SQL du projet :
    - `supabase/migrations/0001_schema_initial.sql`
    - `supabase/migrations/0002_donnees_initiales.sql`
+   - `supabase/migrations/0003_droits_minimaux.sql`
+   - `supabase/migrations/0004_search_path_fonctions.sql`
 3. Créer au moins un compte d’administration : **Authentication → Users → Add user**
-   (courriel + mot de passe, « Auto Confirm User » activé).
-4. Renseigner `src/config/supabase.js` avec l’URL du projet et la clé **anon**
+   (courriel + mot de passe, « Auto Confirm User » activé). L’application n’offre
+   aucune inscription : sans ce compte, `/admin/` reste inaccessible.
+4. Renseigner `src/config/supabase.js` avec l’URL du projet et une clé publique
    (Project Settings → API). Cette clé est publique par conception ; la clé
    `service_role` ne doit jamais apparaître dans ce dépôt.
 

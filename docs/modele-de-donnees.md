@@ -68,16 +68,33 @@ individuel : seul un entier est incrémenté.
 Aucune politique d’écriture n’existe pour `anon`. Les deux écritures légitimes
 d’un visiteur passent par des fonctions.
 
+Ce tableau décrit **deux barrières superposées** : les droits PostgreSQL
+(`GRANT`) et les politiques RLS. La migration 0003 pose la première en
+révoquant ce que PostgreSQL et Supabase accordent d’office ; sans elle, seule
+RLS protégeait les données. Un refus se voit donc à la réponse : `401
+permission denied` quand le droit manque, une réponse vide quand RLS filtre.
+
 ## Fonctions
 
-| Fonction | Droits | Rôle |
-|---|---|---|
-| `consommer_lot(uuid)` | `anon`, `authenticated` | Retire un exemplaire si le stock le permet. Retourne 0 ligne si le lot est épuisé |
-| `incrementer_redirection()` | `anon`, `authenticated` | Incrémente `redirections_mailchimp` (UPSERT atomique) |
-| `reinitialiser_quantites()` | `authenticated` | Remet chaque `quantite_restante` à `quantite_initiale` |
+| Fonction | Sécurité | Droits | Rôle |
+|---|---|---|---|
+| `consommer_lot(uuid)` | definer | `anon`, `authenticated` | Retire un exemplaire si le stock le permet. Retourne 0 ligne si le lot est épuisé |
+| `incrementer_redirection()` | definer | `anon`, `authenticated` | Incrémente `redirections_mailchimp` (UPSERT atomique) |
+| `reinitialiser_quantites()` | invoker | `authenticated` | Remet chaque `quantite_restante` à `quantite_initiale` |
+| `remplacer_questions(jsonb)` | invoker | `authenticated` | Remplace tout le quiz en une transaction |
+| `remplacer_lots(jsonb)` | invoker | `authenticated` | Remplace toute la roue en une transaction, en conservant le stock déjà consommé |
 
 Les deux premières sont `SECURITY DEFINER` : elles contournent RLS, mais ne
 savent faire qu’une seule chose chacune et ne lisent aucune entrée arbitraire.
+C’est ce qui permet de ne donner au visiteur **aucun** droit d’écriture sur les
+tables.
+
+Les trois dernières sont `SECURITY INVOKER` : RLS s’applique à l’intérieur, et
+leur droit d’exécution est réservé à `authenticated`. Les deux sécurités sont
+nécessaires — c’est ce que la vérification du 6 décembre 2026 a montré, en
+trouvant ces fonctions appelables par `anon` alors que RLS, elle, tenait bon.
+
+Toutes les fonctions ont un `search_path` épinglé (migration 0004).
 
 ## Correspondance avec la version 1.0
 

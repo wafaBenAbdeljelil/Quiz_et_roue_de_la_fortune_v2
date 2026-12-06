@@ -1,5 +1,15 @@
 # Mise en place du projet Supabase
 
+> **État au 6 décembre 2026.** Le projet existe déjà : `craaq-quiz-roue`,
+> région `ca-central-1`, forfait gratuit (0 $/mois). Les quatre migrations y ont
+> été exécutées et vérifiées, et [`../src/config/supabase.js`](../src/config/supabase.js)
+> pointe dessus. **Il reste à créer au moins un compte d’administration**
+> (section 3) : l’application n’offre aucune inscription, et personne ne peut
+> ouvrir `/admin/` tant que ce compte n’existe pas.
+>
+> Les sections ci-dessous servent à refaire la mise en place depuis zéro — sur
+> un second projet, ou après une perte du premier.
+
 ## 1. Créer le projet
 
 <https://supabase.com> → **New project**. Choisir une région proche
@@ -14,10 +24,26 @@ pas à l’application mais à l’administration directe de PostgreSQL.
    — tables, contraintes, politiques RLS, fonctions.
 2. [`../supabase/migrations/0002_donnees_initiales.sql`](../supabase/migrations/0002_donnees_initiales.sql)
    — réglages, six questions et cinq lots repris de la version 1.0.
+3. [`../supabase/migrations/0003_droits_minimaux.sql`](../supabase/migrations/0003_droits_minimaux.sql)
+   — retire au rôle anonyme les droits que PostgreSQL et Supabase accordent
+   d’office. **Ne pas la sauter** : sans elle, un visiteur peut appeler les
+   fonctions d’administration (voir l’encadré ci-dessous).
+4. [`../supabase/migrations/0004_search_path_fonctions.sql`](../supabase/migrations/0004_search_path_fonctions.sql)
+   — épingle le `search_path` des fonctions.
 
-La seconde migration est rejouable : elle vide puis réalimente les questions et
+La migration 0002 est rejouable : elle vide puis réalimente les questions et
 les lots. **Elle écrase donc les modifications faites depuis l’administration** ;
-ne la relancer qu’en connaissance de cause.
+ne la relancer qu’en connaissance de cause. Les migrations 0003 et 0004 sont
+rejouables sans effet de bord.
+
+> **Pourquoi 0003 existe.** Deux mécanismes donnent des droits qu’on n’a pas
+> demandés : PostgreSQL accorde `EXECUTE` à `PUBLIC` sur toute fonction créée,
+> et Supabase configure pour le schéma `public` des droits par défaut qui
+> accordent `EXECUTE` à `anon` sur les nouvelles fonctions et tous les droits
+> sur les nouvelles tables. Un `GRANT` ciblé ne suffit donc pas : il faut
+> **révoquer** explicitement. Constaté sur le projet réel le 6 décembre 2026 :
+> avant 0003, un appel anonyme à `reinitialiser_quantites()` répondait
+> `HTTP 204` ; après, `HTTP 401 permission denied`.
 
 ## 3. Créer les comptes d’administration
 
@@ -38,7 +64,10 @@ Recommandé : **Authentication → Providers → Email**, désactiver
 **Project Settings → API**, relever :
 
 - **Project URL** → `SUPABASE_URL`
-- **anon / public key** → `SUPABASE_CLE_ANON`
+- une clé publique → `SUPABASE_CLE_ANON` : soit la **publishable key**
+  (`sb_publishable_…`, recommandée, révocable indépendamment), soit la clé
+  **anon** héritée. Les deux sont acceptées par le client officiel et
+  correspondent au même rôle PostgreSQL `anon`.
 
 Deux façons de les fournir :
 
@@ -59,11 +88,20 @@ Deux façons de les fournir :
 2. Ouvrir `/admin/`, se connecter, modifier le titre d’accueil, enregistrer,
    puis recharger l’interface cliente **sur un autre appareil** : la modification
    doit y apparaître.
-3. Dans l’éditeur SQL, vérifier qu’un visiteur anonyme ne peut rien écrire :
+3. Vérifier qu’un visiteur anonyme ne peut rien écrire. Le faire **par l’API
+   REST** et non dans l’éditeur SQL : c’est le chemin qu’emprunte réellement le
+   navigateur, et c’est lui qui doit refuser. Remplacer l’URL et la clé, puis :
 
-```sql
-set role anon;
-update public.app_config set accueil_titre = 'test' where id = 'singleton';
--- doit échouer ou affecter 0 ligne
-reset role;
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+  "$SUPABASE_URL/rest/v1/rpc/reinitialiser_quantites" \
+  -H "apikey: $SUPABASE_CLE_ANON" -H "Authorization: Bearer $SUPABASE_CLE_ANON" \
+  -H 'Content-Type: application/json' -d '{}'
 ```
+
+   Le résultat attendu est **401**. Un **204** signifie que la migration 0003
+   n’a pas été exécutée.
+
+4. Dans **Advisors → Security**, il ne doit rester que les deux avertissements
+   portant sur `consommer_lot` et `incrementer_redirection` : ils sont assumés,
+   et expliqués dans [`limites.md`](limites.md).
