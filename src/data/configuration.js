@@ -90,51 +90,48 @@ export async function enregistrerReglages(reglages) {
 }
 
 /**
- * Remplace l'ensemble des questions.
+ * Remplace l'ensemble des questions, en une seule transaction côté base.
  *
- * L'ordre porte un index unique : on supprime d'abord tout, puis on réinsère
- * dans l'ordre voulu. Les questions ne portent aucune donnée dépendante, donc
- * la régénération des identifiants est sans conséquence.
+ * Passer par une fonction plutôt que par un DELETE suivi d'un INSERT évite
+ * qu'un visiteur chargeant le quiz au mauvais moment tombe sur zéro question.
+ * L'ordre du tableau fait l'ordre d'affichage.
  */
 export async function enregistrerQuestions(questions) {
   const bd = obtenirClient();
-  await executer(bd.from('questions').delete().neq('ordre', -1),
-    "La mise à jour des questions");
-  const lignes = questions.map((q, index) => ({
-    ordre: index + 1,
-    enonce: q.enonce,
-    options: q.options
-  }));
-  const inserees = await executer(
-    bd.from('questions').insert(lignes).select().order('ordre', { ascending: true }),
+  const lignes = await executer(
+    bd.rpc('remplacer_questions', {
+      p_questions: questions.map((q) => ({
+        id: q.id || null,
+        enonce: q.enonce,
+        options: q.options
+      }))
+    }),
     "L'enregistrement des questions"
   );
-  return inserees.map(versQuestion);
+  return lignes.map(versQuestion).sort((a, b) => a.ordre - b.ordre);
 }
 
 /**
- * Remplace l'ensemble des lots.
+ * Remplace l'ensemble des lots, en une seule transaction côté base.
  *
- * Le stock restant est conservé pour les lots que l'administration n'a pas
- * modifiés en quantité : on ne remet jamais silencieusement un compteur à zéro.
+ * Le stock déjà consommé est préservé par la fonction : un lot renommé ou
+ * déplacé ne voit pas son compteur repartir à zéro, mais il est ramené sous
+ * la nouvelle quantité totale si celle-ci a baissé.
  */
 export async function enregistrerLots(lots) {
   const bd = obtenirClient();
-  await executer(bd.from('lots').delete().neq('ordre', -1), 'La mise à jour des lots');
-  const lignes = lots.map((lot, index) => ({
-    ordre: index + 1,
-    libelle: lot.libelle,
-    illimite: lot.illimite,
-    quantite_initiale: lot.illimite ? null : lot.quantiteInitiale,
-    quantite_restante: lot.illimite
-      ? null
-      : Math.min(lot.quantiteInitiale, lot.quantiteRestante ?? lot.quantiteInitiale)
-  }));
-  const inseres = await executer(
-    bd.from('lots').insert(lignes).select().order('ordre', { ascending: true }),
+  const lignes = await executer(
+    bd.rpc('remplacer_lots', {
+      p_lots: lots.map((lot) => ({
+        id: lot.id || null,
+        libelle: lot.libelle,
+        illimite: lot.illimite,
+        quantiteInitiale: lot.illimite ? null : lot.quantiteInitiale
+      }))
+    }),
     "L'enregistrement des lots"
   );
-  return inseres.map(versLot);
+  return lignes.map(versLot).sort((a, b) => a.ordre - b.ordre);
 }
 
 /** Remet chaque quantité restante à sa quantité initiale (administration). */

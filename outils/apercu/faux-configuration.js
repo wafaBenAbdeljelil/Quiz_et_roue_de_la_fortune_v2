@@ -64,7 +64,20 @@ export async function enregistrerQuestions(questions) {
 
 export async function enregistrerLots(lots) {
   await attendre(150);
-  etat.lots = copie(lots).map((l, i) => ({ ...l, id: l.id || `l${i + 1}`, ordre: i + 1 }));
+  // Reproduit remplacer_lots() : le stock déjà consommé est préservé,
+  // mais ramené sous la nouvelle quantité totale si celle-ci a baissé.
+  const restants = new Map(
+    etat.lots.filter((l) => !l.illimite).map((l) => [l.id, l.quantiteRestante])
+  );
+  etat.lots = copie(lots).map((l, i) => ({
+    ...l,
+    id: l.id || `l${Date.now()}_${i}`,
+    ordre: i + 1,
+    quantiteInitiale: l.illimite ? null : l.quantiteInitiale,
+    quantiteRestante: l.illimite
+      ? null
+      : Math.min(l.quantiteInitiale, restants.get(l.id) ?? l.quantiteInitiale)
+  }));
   return copie(etat.lots);
 }
 

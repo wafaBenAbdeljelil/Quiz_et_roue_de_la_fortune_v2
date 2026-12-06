@@ -61,22 +61,53 @@ create table if not exists public.questions (
   options jsonb       not null,
   maj_le  timestamptz not null default now(),
 
-  constraint questions_enonce_non_vide check (btrim(enonce) <> ''),
-  -- R1.2 : au moins deux options.
-  constraint questions_deux_options    check (jsonb_typeof(options) = 'array'
-                                              and jsonb_array_length(options) >= 2),
-  -- R1.3 : exactement une bonne réponse, et aucun libellé vide.
-  constraint questions_une_bonne       check (
-    (select count(*) from jsonb_array_elements(options) o
-      where (o->>'correcte')::boolean is true) = 1
-  ),
-  constraint questions_textes_remplis  check (
-    not exists (select 1 from jsonb_array_elements(options) o
-                 where coalesce(btrim(o->>'texte'), '') = '')
-  )
+  constraint questions_enonce_non_vide check (btrim(enonce) <> '')
 );
 
 create unique index if not exists questions_ordre_unique on public.questions (ordre);
+
+-- R1.2 et R1.3 : au moins deux options, exactement une bonne réponse, aucun
+-- libellé vide.
+--
+-- Ces règles portent sur le contenu d'un tableau jsonb, donc sur une
+-- sous-requête : PostgreSQL les refuse dans une contrainte CHECK. Elles sont
+-- donc appliquées par un déclencheur, qui a l'avantage de renvoyer un message
+-- précis au lieu d'un simple nom de contrainte.
+create or replace function public.verifier_question()
+returns trigger
+language plpgsql
+as $$
+declare
+  nb_bonnes integer;
+begin
+  if jsonb_typeof(new.options) <> 'array' or jsonb_array_length(new.options) < 2 then
+    raise exception 'Une question doit comporter au moins 2 options de réponse.'
+      using errcode = 'check_violation';
+  end if;
+
+  if exists (select 1 from jsonb_array_elements(new.options) o
+              where coalesce(btrim(o->>'texte'), '') = '') then
+    raise exception 'Le texte de chaque option de réponse est obligatoire.'
+      using errcode = 'check_violation';
+  end if;
+
+  select count(*) into nb_bonnes
+    from jsonb_array_elements(new.options) o
+   where (o->>'correcte')::boolean is true;
+
+  if nb_bonnes <> 1 then
+    raise exception 'Une question doit désigner exactement une bonne réponse (% trouvée(s)).', nb_bonnes
+      using errcode = 'check_violation';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists questions_valides on public.questions;
+create trigger questions_valides
+  before insert or update on public.questions
+  for each row execute function public.verifier_question();
 
 -- -----------------------------------------------------------------------------
 -- 3. Lots de la roue
@@ -227,7 +258,15 @@ revoke all on function public.incrementer_redirection() from public;
 grant execute on function public.consommer_lot(uuid)      to anon, authenticated;
 grant execute on function public.incrementer_redirection() to anon, authenticated;
 
--- Remise à zéro des quantités (administration).
+-- =============================================================================
+-- 7. Fonctions d'administration
+--    SECURITY INVOKER : RLS s'applique, donc seul un compte authentifié peut
+--    les mener à bien. Leur intérêt est l'atomicité : un « vider puis
+--    réinsérer » fait en deux requêtes HTTP laisserait, entre les deux, un
+--    quiz sans aucune question pour les visiteurs en cours de partie.
+-- =============================================================================
+
+-- Remise à zéro des quantités.
 create or replace function public.reinitialiser_quantites()
 returns void
 language sql
@@ -236,4 +275,82 @@ as $$
   update public.lots set quantite_restante = quantite_initiale where not illimite;
 $$;
 
-grant execute on function public.reinitialiser_quantites() to authenticated;
+-- Remplace l'intégralité des questions, en une seule transaction.
+-- Entrée : [{ id?, enonce, options: [{ id, texte, detail, correcte }] }, ...]
+-- L'ordre du tableau fait l'ordre d'affichage. Un identifiant fourni est
+-- conservé, ce qui évite de renuméroter tout le quiz à chaque enregistrement.
+create or replace function public.remplacer_questions(p_questions jsonb)
+returns setof public.questions
+language plpgsql
+security invoker
+as $$
+begin
+  if jsonb_typeof(p_questions) <> 'array' or jsonb_array_length(p_questions) = 0 then
+    raise exception 'Le quiz doit comporter au moins une question.'
+      using errcode = 'check_violation';
+  end if;
+
+  delete from public.questions;
+
+  return query
+  insert into public.questions (id, ordre, enonce, options, maj_le)
+  select
+    coalesce(nullif(element->>'id', '')::uuid, gen_random_uuid()),
+    rang::smallint,
+    element->>'enonce',
+    element->'options',
+    now()
+  from jsonb_array_elements(p_questions) with ordinality as t(element, rang)
+  returning *;
+end;
+$$;
+
+-- Remplace l'intégralité des lots, en une seule transaction.
+-- Entrée : [{ id?, libelle, illimite, quantiteInitiale }, ...]
+--
+-- Le stock déjà consommé est préservé : un lot que l'on se contente de
+-- renommer ou de déplacer ne voit pas son compteur repartir à zéro. Il est
+-- en revanche ramené sous la nouvelle quantité totale si celle-ci a baissé.
+create or replace function public.remplacer_lots(p_lots jsonb)
+returns setof public.lots
+language plpgsql
+security invoker
+as $$
+declare
+  restants jsonb;
+begin
+  if jsonb_typeof(p_lots) <> 'array' or jsonb_array_length(p_lots) < 2 then
+    raise exception 'La roue doit comporter au moins 2 choix.'
+      using errcode = 'check_violation';
+  end if;
+
+  select coalesce(jsonb_object_agg(id::text, quantite_restante), '{}'::jsonb)
+    into restants
+    from public.lots
+   where not illimite and quantite_restante is not null;
+
+  delete from public.lots;
+
+  return query
+  insert into public.lots (id, ordre, libelle, illimite, quantite_initiale, quantite_restante)
+  select
+    coalesce(nullif(element->>'id', '')::uuid, gen_random_uuid()),
+    rang::smallint,
+    element->>'libelle',
+    coalesce((element->>'illimite')::boolean, false),
+    case when coalesce((element->>'illimite')::boolean, false) then null
+         else (element->>'quantiteInitiale')::integer end,
+    case when coalesce((element->>'illimite')::boolean, false) then null
+         else least(
+           (element->>'quantiteInitiale')::integer,
+           coalesce((restants ->> (element->>'id'))::integer,
+                    (element->>'quantiteInitiale')::integer)
+         ) end
+  from jsonb_array_elements(p_lots) with ordinality as t(element, rang)
+  returning *;
+end;
+$$;
+
+grant execute on function public.reinitialiser_quantites()   to authenticated;
+grant execute on function public.remplacer_questions(jsonb)  to authenticated;
+grant execute on function public.remplacer_lots(jsonb)       to authenticated;
