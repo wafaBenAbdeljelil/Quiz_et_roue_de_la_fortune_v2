@@ -1,11 +1,9 @@
 # Mise en place du projet Supabase
 
 > **État au 6 décembre 2026.** Le projet existe déjà : `craaq-quiz-roue`,
-> région `ca-central-1`, forfait gratuit (0 $/mois). Les quatre migrations y ont
+> région `ca-central-1`, forfait gratuit (0 $/mois). Les cinq migrations y ont
 > été exécutées et vérifiées, et [`../src/config/supabase.js`](../src/config/supabase.js)
-> pointe dessus. **Il reste à créer au moins un compte d’administration**
-> (section 3) : l’application n’offre aucune inscription, et personne ne peut
-> ouvrir `/admin/` tant que ce compte n’existe pas.
+> pointe dessus. Un compte d’administration existe.
 >
 > Les sections ci-dessous servent à refaire la mise en place depuis zéro — sur
 > un second projet, ou après une perte du premier.
@@ -30,6 +28,10 @@ pas à l’application mais à l’administration directe de PostgreSQL.
    fonctions d’administration (voir l’encadré ci-dessous).
 4. [`../supabase/migrations/0004_search_path_fonctions.sql`](../supabase/migrations/0004_search_path_fonctions.sql)
    — épingle le `search_path` des fonctions.
+5. [`../supabase/migrations/0005_safeupdate_delete.sql`](../supabase/migrations/0005_safeupdate_delete.sql)
+   — rend les deux fonctions de remplacement compatibles avec le garde-fou
+   `safeupdate`. **Ne pas la sauter** : sans elle, tout enregistrement depuis
+   l’administration échoue sur « DELETE requires a WHERE clause ».
 
 La migration 0002 est rejouable : elle vide puis réalimente les questions et
 les lots. **Elle écrase donc les modifications faites depuis l’administration** ;

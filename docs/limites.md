@@ -69,7 +69,19 @@ de valeur arbitraire. Un visiteur peut donc gonfler le compteur de redirections
 ou épuiser un stock en appelant la fonction en boucle — un abus sans gravité,
 que seule une limitation de débit ou un jeton de session préviendrait.
 
-## 7. Dépendance à un CDN
+## 7. `DELETE` sans `WHERE` impossible depuis l’API
+
+Supabase précharge la bibliothèque `safeupdate` pour le rôle `authenticator`,
+celui qu’emprunte PostgREST. Toute requête passant par l’API — **y compris à
+l’intérieur d’une fonction, et quelle que soit sa clause `security`** — se voit
+refuser un `DELETE` ou un `UPDATE` dépourvu de clause `WHERE`, avec l’erreur
+`21000 — DELETE requires a WHERE clause`.
+
+Le réglage `safeupdate.enabled` n’est pas modifiable par les rôles de l’API.
+Toute nouvelle fonction qui vide une table doit donc écrire `where true`, comme
+le font `remplacer_questions` et `remplacer_lots` depuis la migration 0005.
+
+## 8. Dépendance à un CDN
 
 `@supabase/supabase-js` est chargé depuis jsDelivr. Une indisponibilité du CDN
 rendrait l’application inopérante. Le risque est faible et le gain — aucun

@@ -75,6 +75,14 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
   donnée n’était exposée pour autant : RLS bloquait déjà les écritures.
 - **`search_path` épinglé** sur les cinq fonctions qui en manquaient (migration
   `0004`), ce qui lève l’avertissement « Function Search Path Mutable ».
+- **Compatibilité avec le garde-fou `safeupdate`** (migration `0005`). Supabase
+  précharge cette bibliothèque pour le rôle qu’emprunte PostgREST ; elle refuse
+  tout `DELETE` sans clause `WHERE`, y compris à l’intérieur d’une fonction.
+  `remplacer_questions` et `remplacer_lots` vidaient leur table sans clause, ce
+  qui faisait échouer tout enregistrement depuis l’administration avec
+  « DELETE requires a WHERE clause ». Ni `security definer` ni
+  `set local safeupdate.enabled = false` ne contournent ce garde-fou — les deux
+  ont été testés ; la clause `where true` suffit.
 - Les contraintes métier (une seule bonne réponse, au moins un lot illimité,
   quantités cohérentes, seuil entre 0 et 100) sont vérifiées à la fois dans
   l’interface et dans PostgreSQL.
