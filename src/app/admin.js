@@ -9,6 +9,7 @@
  */
 
 import { $, $$, creer, vider, montrer, afficherEcran, rendreAvis, pendant } from '../ui/dom.js';
+import { appliquerTheme, normaliserTheme } from '../ui/theme.js';
 import { VERSION_REPLI } from '../config/application.js';
 import {
   chargerConfiguration, enregistrerReglages, enregistrerQuestions,
@@ -101,9 +102,11 @@ async function ouvrirAdministration(session) {
   montrer($('#bloc-compte'), true);
   $('#pied-version').textContent = `Version ${brouillon.version || VERSION_REPLI}`;
 
+  appliquerTheme(brouillon.theme);
   rendreReglages();
   rendreQuestions();
   rendreLots();
+  rendreTheme();
   rendreMailchimp();
   void rendreStatistiques();
   surveillerSession();
@@ -536,6 +539,45 @@ async function enregistrerMailchimp(bouton) {
 }
 
 /* =============================================================================
+   Thème
+
+   Choisir une carte applique le thème tout de suite : l'administration sert
+   elle-même d'aperçu. Le brouillon n'est touché qu'à l'enregistrement, pour
+   que « Revenir au thème enregistré » ait quelque chose à restaurer.
+   ========================================================================== */
+
+function themeChoisi() {
+  return normaliserTheme($('input[name="theme"]:checked')?.value);
+}
+
+function rendreTheme() {
+  const theme = normaliserTheme(brouillon.theme);
+  $$('input[name="theme"]').forEach((radio) => { radio.checked = radio.value === theme; });
+  appliquerTheme(theme);
+}
+
+async function enregistrerTheme(bouton) {
+  const candidat = { ...brouillon, theme: themeChoisi() };
+
+  const verif = validerReglages(candidat);
+  if (!verif.valide) {
+    rendreAvis($('#avis-theme'), 'erreur', 'Enregistrement impossible :', verif.erreurs);
+    return;
+  }
+
+  await pendant(bouton, async () => {
+    try {
+      Object.assign(brouillon, await enregistrerReglages(candidat));
+      appliquerTheme(brouillon.theme);
+      rendreAvis($('#avis-theme'), 'succes', 'Thème enregistré.',
+        ['Il s’applique au quiz sur tous les appareils, au prochain chargement de la page.']);
+    } catch (erreur) {
+      rendreAvis($('#avis-theme'), 'erreur', null, [erreur.message]);
+    }
+  }, 'Enregistrement…');
+}
+
+/* =============================================================================
    Mot de passe
    ========================================================================== */
 
@@ -575,6 +617,7 @@ function exporterConfiguration() {
       accueilTitre: brouillon.accueilTitre,
       accueilTexte: brouillon.accueilTexte,
       seuilReussite: brouillon.seuilReussite,
+      theme: brouillon.theme,
       mailchimpUrl: brouillon.mailchimpUrl,
       mailchimpParamLot: brouillon.mailchimpParamLot
     },
@@ -633,6 +676,7 @@ async function importerConfiguration(fichier) {
     rendreReglages();
     rendreQuestions();
     rendreLots();
+    rendreTheme();
     rendreMailchimp();
     rendreAvis(avis, 'succes', 'Configuration importée.',
       ['Les quantités restantes ont été remises à la quantité totale de chaque lot.']);
@@ -678,6 +722,15 @@ $('#questions-enregistrer').addEventListener('click', (e) => sauvegarderQuestion
 $('#lots-ajouter').addEventListener('click', ajouterLot);
 $('#lots-enregistrer').addEventListener('click', (e) => sauvegarderLots(e.currentTarget));
 $('#lots-reinitialiser').addEventListener('click', (e) => remettreQuantites(e.currentTarget));
+
+$$('input[name="theme"]').forEach((radio) => {
+  radio.addEventListener('change', () => appliquerTheme(radio.value));
+});
+$('#theme-enregistrer').addEventListener('click', (e) => enregistrerTheme(e.currentTarget));
+$('#theme-annuler').addEventListener('click', () => {
+  rendreTheme();
+  rendreAvis($('#avis-theme'), 'info', 'Thème enregistré rétabli.', []);
+});
 
 $('#reglage-mailchimp-url').addEventListener('input', majApercuMailchimp);
 $('#reglage-mailchimp-param').addEventListener('input', majApercuMailchimp);

@@ -1,90 +1,120 @@
 /* =============================================================================
    Interface cliente : accueil, quiz, résultat, roue, redirection.
-   Chaque écran doit tenir dans la hauteur visible sans défilement dès que
-   l'espace le permet.
+
+   Mêmes principes que le site craaq.qc.ca — surfaces blanches cernées d'un
+   filet, aplats verts, panneaux vert pâle pour les moments forts — avec la
+   contrainte propre à la borne : chaque écran doit tenir dans la hauteur
+   visible sans défilement dès que l'espace le permet.
    ========================================================================== */
 
-/* ----- Progression ----- */
+/* ----- Progression -----
+   Le numéro de question reprend la pastille sombre des badges du site. */
 .progression {
   display: flex;
   justify-content: space-between;
-  color: var(--gris);
-  font-weight: 700;
+  align-items: center;
+  gap: var(--espace-2);
   font-size: var(--txt-xs);
-  margin-bottom: 5px;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
+.progression span:first-child {
+  background: var(--pastille-fond);
+  color: var(--pastille-texte);
+  border-radius: var(--rayon-pilule);
+  padding: var(--pastille-espace);
+  letter-spacing: .02em;
+}
+.progression span:last-child { color: var(--gris); }
+
 .barre {
-  height: 7px;
-  background: #DFE7D4;
+  height: 6px;
+  background: var(--barre-fond);
   border-radius: var(--rayon-pilule);
   overflow: hidden;
   margin-bottom: var(--espace-3);
 }
-.barre > i { display: block; height: 100%; width: 0; background: var(--lime); transition: width .4s ease; }
+.barre > i { display: block; height: 100%; width: 0; background: var(--barre-remplissage); transition: width .4s ease; }
 
 /* ----- Question et options ----- */
 .question {
+  font-family: var(--police-titre);
   font-size: var(--txt-l);
-  font-weight: 800;
+  font-weight: var(--graisse-sous-titre);
+  letter-spacing: var(--interlettre-titre);
   line-height: 1.3;
+  color: var(--encre);
   margin-bottom: var(--espace-3);
   text-align: center;
   text-wrap: balance;
 }
+
+/* Chaque réponse est une carte, au même traitement que les cartes du site :
+   fond blanc, filet fin, angles peu arrondis, aucune ombre. */
 .options { display: grid; gap: var(--espace-2); }
 .option {
-  font: inherit;
+  font-family: var(--police);
   text-align: left;
-  padding: clamp(10px, 1.6svh, 15px) clamp(12px, 2.5vw, 18px);
-  border: 2px solid var(--creme-bordure);
-  background: var(--blanc);
+  padding: clamp(12px, 1.6svh, 16px) clamp(14px, 2.5vw, 20px);
+  border: var(--trait-epaisseur) solid var(--trait);
+  background: var(--surface);
   border-radius: var(--rayon-m);
   font-size: var(--txt-m);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--encre);
   cursor: pointer;
   transition: border-color var(--transition), background var(--transition);
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
 }
-.option:hover:not(:disabled) { border-color: var(--lime-fonce); }
+.option:hover:not(:disabled) { border-color: var(--option-survol); }
 .option .lettre {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
   border-radius: 50%;
-  background: #EEF3E6;
-  color: var(--vert-fonce);
-  font-weight: 800;
+  background: var(--gris-pale);
+  color: var(--titre);
+  font-weight: 700;
   font-size: var(--txt-s);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.option.bonne { border-color: var(--lime-fonce); background: var(--succes-fond); }
-.option.bonne .lettre { background: var(--lime-fonce); color: var(--blanc); }
+.option.bonne { border-color: var(--vert); background: var(--vert-pale); }
+.option.bonne .lettre { background: var(--vert); color: var(--sur-vert); }
 .option.mauvaise { border-color: var(--erreur); background: var(--erreur-fond); }
 .option.mauvaise .lettre { background: var(--erreur); color: var(--blanc); }
 .option:disabled { cursor: default; }
 
 .detail {
   margin-top: var(--espace-2);
-  background: #EEF5E2;
-  border-left: 6px solid var(--lime-fonce);
+  background: var(--vert-pale);
+  border: 1px solid var(--trait);
+  border-left: var(--avis-trait-epaisseur) solid var(--vert);
   padding: var(--espace-2) var(--espace-3);
-  border-radius: var(--rayon-s);
+  border-radius: var(--rayon-m);
   font-size: var(--txt-s);
-  line-height: 1.45;
+  line-height: 1.55;
   text-align: left;
 }
 .detail.echoue { background: var(--attention-fond); border-left-color: var(--dore); }
-.detail strong { color: var(--vert-fonce); }
+.detail strong { color: var(--titre); }
 
 /* ----- Résultat ----- */
-.score { font-size: var(--txt-score); font-weight: 900; color: var(--vert); line-height: 1; }
-.score-detail { font-size: var(--txt-m); color: var(--gris); margin-top: 4px; }
+.score {
+  font-family: var(--police-titre);
+  font-size: var(--txt-score);
+  font-weight: 800;
+  letter-spacing: var(--interlettre-titre);
+  color: var(--valeur-forte);
+  line-height: 1;
+  margin: 0;
+}
+.score-detail { font-size: var(--txt-m); color: var(--gris); margin-top: 6px; }
 
 /* ----- Roue -----
    Le diamètre se cale sur la plus petite des trois contraintes : largeur
@@ -104,17 +134,18 @@
   z-index: 5;
   width: 0;
   height: 0;
-  border-left: 18px solid transparent;
-  border-right: 18px solid transparent;
-  border-top: 32px solid var(--dore);
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4));
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 30px solid var(--pointeur);
 }
+/* Un halo vert pâle tient lieu d'ombre : la profondeur vient de la couleur,
+   pas d'un dégradé noir. */
 #roue-canvas {
   width: 100%;
   height: 100%;
   display: block;
   border-radius: 50%;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .25), 0 0 0 10px rgba(46, 107, 62, .10);
+  box-shadow: var(--roue-ombre);
 }
 .moyeu {
   position: absolute;
@@ -125,6 +156,7 @@
   height: 26%;
   border-radius: 50%;
   background: var(--blanc);
+  border: 1px solid var(--trait);
   box-shadow: var(--ombre-douce);
   display: flex;
   align-items: center;
@@ -134,38 +166,60 @@
 }
 .moyeu img { width: 82%; height: 82%; object-fit: contain; }
 
-/* ----- Écran de redirection vers Mailchimp ----- */
+/* ----- Écran de redirection vers Mailchimp -----
+   Le lot annoncé occupe un panneau vert pâle, étiquette en pilule par-dessus :
+   c'est la carte d'évènement du site, réduite à son essentiel. */
 .bandeau-lot {
-  background: var(--succes-fond);
-  border: 2px solid var(--lime-fonce);
-  border-radius: var(--rayon-m);
+  background: var(--vert-pale);
+  border: var(--trait-epaisseur) solid var(--vert);
+  border-radius: var(--rayon-l);
   padding: var(--espace-3);
   margin-bottom: var(--espace-3);
 }
 .bandeau-lot .etiquette {
-  display: block;
-  color: var(--gris);
-  font-weight: 700;
-  letter-spacing: 1px;
+  display: inline-block;
+  padding: var(--etiquette-espace);
+  border: 1px solid var(--etiquette-trait);
+  border-radius: var(--rayon-pilule);
+  background: var(--etiquette-fond);
+  color: var(--etiquette-texte);
+  font-weight: 600;
   font-size: var(--txt-xs);
-  text-transform: uppercase;
+  text-transform: var(--etiquette-casse);
+  letter-spacing: var(--etiquette-interlettre);
 }
 .bandeau-lot .valeur {
   display: block;
+  font-family: var(--police-titre);
   font-size: var(--txt-l);
-  font-weight: 900;
-  color: var(--vert);
-  margin-top: 4px;
+  font-weight: 800;
+  letter-spacing: var(--interlettre-titre);
+  color: var(--valeur-forte);
+  margin-top: var(--espace-2);
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 /* ----- Écran d'indisponibilité ----- */
-.indisponible { text-align: center; max-width: 520px; margin: 0 auto; }
-.indisponible .emoji { font-size: clamp(32px, 6svh, 48px); line-height: 1; margin-bottom: var(--espace-2); }
+.indisponible { text-align: center; max-width: 560px; margin: 0 auto; }
+.indisponible .emoji { font-size: clamp(30px, 5svh, 44px); line-height: 1; margin-bottom: var(--espace-2); }
 
 /* ----- Paysage très bas (borne couchée, téléphone à l'horizontale) ----- */
 @media (max-height: 460px) and (orientation: landscape) {
   .entete .titre { display: none; }
   .intro { margin-bottom: var(--espace-2); }
-  .options { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .options { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .panneau-clair { padding: var(--espace-3) var(--espace-3); }
+  /* On rend au contenu la respiration prise par les marges : sur un écran
+     aussi bas, le quiz et la roue débordaient de quelques pixels. */
+  .contenu { padding-top: var(--espace-2); padding-bottom: var(--espace-2); }
+  h1 { margin-bottom: var(--espace-1); }
+  .barre, .question { margin-bottom: var(--espace-2); }
+  .actions { margin-top: var(--espace-2); }
+  .scene { width: min(70vw, 40svh, 360px); }
+}
+
+/* ----- Téléphone : on relâche les arrondis de panneau, qui mangent la place. */
+@media (max-width: 480px) {
+  .panneau-clair { border-radius: var(--rayon-m); padding: var(--espace-3) var(--espace-3); }
 }

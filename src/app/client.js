@@ -8,6 +8,7 @@
 
 import { $, creer, vider, montrer, afficherEcran, rendreAvis } from '../ui/dom.js';
 import { RoueCanvas } from '../ui/roue-canvas.js';
+import { appliquerTheme } from '../ui/theme.js';
 import { SITE_CRAAQ, VERSION_REPLI } from '../config/application.js';
 import { chargerConfiguration } from '../data/configuration.js';
 import { consommerLot } from '../data/lots.js';
@@ -43,6 +44,9 @@ async function demarrer() {
   afficherEcran(contenu, 'chargement');
   try {
     etat.configuration = await chargerConfiguration();
+    // Le thème est posé avant tout rendu : l'écran d'accueil s'affiche déjà
+    // dans la bonne palette.
+    appliquerTheme(etat.configuration.theme);
     rendrePied();
     rendreAccueil();
   } catch (erreur) {

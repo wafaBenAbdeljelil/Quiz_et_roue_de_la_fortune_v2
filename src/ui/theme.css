@@ -1,55 +1,277 @@
 /* =============================================================================
    CRAAQ — Quiz et roue de la fortune — v2
    Socle commun : jetons de design, typographie fluide, composants partagés.
-   Identité visuelle reprise de la version 1.0 (PRD §7.6).
+
+   DEUX THÈMES, UN SEUL JEU DE RÈGLES
+   Les règles ci-dessous ne contiennent aucune couleur en dur : elles lisent des
+   jetons. Le thème « clair » vit dans :root, le thème « sombre » dans le bloc
+   [data-theme="sombre"], qui ne redéfinit que des jetons. L'attribut est posé
+   sur <html> au chargement, d'après app_config.theme (voir src/ui/theme.js).
+
+   - clair  : identité du site craaq.qc.ca. Fond blanc, encre presque noire,
+              vert CRAAQ en aplat, pied noir, surfaces cernées d'un filet fin,
+              aucune ombre décorative.
+   - sombre : palette d'origine de l'application. Fond vert profond, carte crème
+              flottante, en-tête verte, titres vert foncé, accents lime.
    ========================================================================== */
 
 :root {
-  /* ----- Couleurs ----- */
-  --vert: #2E6B3E;
-  --vert-fonce: #1E4A2A;
-  --vert-tres-fonce: #142F1A;
-  --lime: #A2D95A;
+  /* ===========================================================================
+     THÈME CLAIR — valeurs relevées sur craaq.qc.ca
+     ======================================================================== */
+
+  /* ----- Couleurs de marque ----- */
+  --vert: #74BE43;             /* vert CRAAQ, aplats et boutons principaux */
+  --vert-fonce: #5FA732;       /* survol des aplats verts */
+  --vert-clair: #A4D483;       /* liens sur fond noir */
+  --vert-pale: #F1F7E9;        /* panneaux de contraste clair */
+  --vert-sombre: #467328;      /* texte vert sur fond clair, contraste AA */
+  --lime: #A2D95A;             /* accent de la palette d'origine */
   --lime-fonce: #6FA22B;
-  --creme: #F3F7EC;
-  --creme-bordure: #D9E2CF;
-  --encre: #1E3A16;
-  --gris: #5C6660;
-  --dore: #E0A82E;
-  --erreur: #C0492F;
-  --erreur-fond: #F8E9E5;
-  --succes-fond: #EAF5DA;
-  --attention-fond: #FDF0D9;
+
+  /* ----- Neutres ----- */
+  --encre: #212529;
+  --gris: #495057;
+  --gris-pale: #F3F2F2;
+  --trait: rgba(33, 37, 41, .15);
+  --trait-fort: rgba(33, 37, 41, .30);
+  --trait-epaisseur: 1px;
+  --noir: #000000;
   --blanc: #FFFFFF;
 
+  /* Couleur du texte posé sur un aplat vert.
+     L'encre sur le vert CRAAQ donne 6,8:1 — c'est le choix du site officiel et
+     le seul qui passe le niveau AA. Pour revenir au texte blanc des maquettes
+     (2,3:1, sous le seuil), remplacer cette seule valeur par var(--blanc). */
+  --sur-vert: var(--encre);
+
+  /* ----- Couleurs d'état : elles portent une information, pas une décoration. */
+  --dore: #C8880E;
+  --erreur: #B42318;
+  --erreur-fond: #FEF3F2;
+  --erreur-texte: #7A271A;
+  --succes-fond: var(--vert-pale);
+  --attention-fond: #FDF4E3;
+
+  /* ----- Surfaces ----- */
+  --fond-page: var(--blanc);          /* arrière-plan du document */
+  --coque-fond: var(--blanc);         /* la grande surface qui porte l'écran */
+  --coque-largeur: 100%;
+  --coque-largeur-large: 100%;
+  --coque-rayon: 0;
+  --coque-ombre: none;
+  --coque-marge: 0;
+  --coque-alignement: stretch;
+
+  --surface: var(--blanc);            /* cartes, champs, options de réponse */
+  --surface-bloc: var(--blanc);       /* blocs répétables de l'administration */
+  --modale-fond: var(--blanc);
+  --voile-fond: rgba(0, 0, 0, .55);
+
+  /* Panneau de contraste : la moitié claire des sections éditoriales du site. */
+  --panneau-fond: var(--vert-pale);
+  --panneau-rayon: var(--rayon-l);
+  --panneau-espace-v: clamp(24px, 4.5svh, 56px);
+  --panneau-espace-h: clamp(20px, 5vw, 56px);
+
+  /* ----- En-tête ----- */
+  --entete-fond: var(--blanc);
+  --entete-texte: var(--encre);
+  --entete-trait: var(--trait);
+  --entete-graisse: 500;
+
+  /* ----- Pied de page ----- */
+  --pied-fond: var(--noir);
+  --pied-texte: var(--blanc);
+  --pied-lien: var(--vert-clair);
+  --pied-version: rgba(255, 255, 255, .62);
+
+  /* ----- Titres ----- */
+  --titre: var(--encre);
+  --graisse-titre: 300;
+  --graisse-sous-titre: 500;
+  --interlettre-titre: -.02em;
+  /* Chiffres et libellés mis en avant : score, lot gagné, tuiles. */
+  --valeur-forte: var(--encre);
+
+  /* ----- Boutons ----- */
+  --accent-fond: var(--encre);        /* bouton le plus affirmé (« TOURNER ») */
+  --accent-texte: var(--blanc);
+  --discret-fond: rgba(0, 0, 0, .05);
+  --discret-fond-survol: rgba(0, 0, 0, .10);
+  --discret-texte: var(--encre);
+  --danger-fond: var(--blanc);
+  --danger-texte: var(--erreur);
+  --danger-trait: rgba(180, 35, 24, .45);
+
+  /* ----- Divers composants ----- */
+  --champ-focus: var(--encre);
+  --anneau: #4E8F2A;                  /* anneau de focus, lisible sur blanc et noir */
+  --avis-trait-epaisseur: 4px;
+  --etiquette-fond: var(--blanc);
+  --etiquette-trait: var(--vert);
+  --etiquette-texte: var(--vert-sombre);
+  --etiquette-espace: 3px 14px;
+  --etiquette-casse: none;
+  --etiquette-interlettre: .01em;
+  --pastille-fond: var(--encre);      /* « Question 2 sur 5 » */
+  --pastille-texte: var(--blanc);
+  --pastille-espace: 4px 13px;
+  --barre-fond: var(--gris-pale);
+  --barre-remplissage: var(--vert);
+  --option-survol: var(--encre);
+  --pointeur: var(--encre);
+  --roue-ombre: 0 0 0 10px var(--vert-pale), 0 0 0 11px var(--trait);
+  --nav-actif-fond: var(--vert-pale);
+  --nav-actif-texte: var(--encre);
+  --nav-actif-trait: var(--vert);
+  --nav-actif-compte-fond: var(--vert);
+  --nav-actif-compte-texte: var(--sur-vert);
+
   /* ----- Rayons ----- */
-  --rayon-s: 10px;
-  --rayon-m: 14px;
-  --rayon-l: 26px;
-  --rayon-pilule: 999px;
+  --rayon-s: 6px;
+  --rayon-m: 8px;
+  --rayon-l: 14px;
+  --rayon-pilule: 100px;
 
   /* ----- Rythme vertical, proportionnel à la hauteur disponible -----
      Les écrans courts resserrent les espacements au lieu de déclencher
      un défilement. */
-  --espace-1: clamp(4px, 0.6svh, 8px);
-  --espace-2: clamp(8px, 1.2svh, 14px);
-  --espace-3: clamp(12px, 2svh, 22px);
-  --espace-4: clamp(16px, 3svh, 32px);
+  --espace-1: clamp(4px, 0.7svh, 9px);
+  --espace-2: clamp(10px, 1.4svh, 16px);
+  --espace-3: clamp(16px, 2.4svh, 28px);
+  --espace-4: clamp(22px, 3.6svh, 44px);
 
-  /* ----- Typographie fluide ----- */
-  --police: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
-  --txt-xs: clamp(11px, 0.9svh + 0.3vw, 13px);
-  --txt-s: clamp(13px, 1.1svh + 0.35vw, 15px);
-  --txt-m: clamp(15px, 1.4svh + 0.4vw, 17px);
-  --txt-l: clamp(17px, 1.9svh + 0.5vw, 23px);
-  --txt-xl: clamp(22px, 3svh + 0.8vw, 32px);
-  --txt-score: clamp(38px, 7svh + 1vw, 60px);
+  /* ----- Typographie -----
+     Inter pour le texte, Inter Tight pour les titres, comme craaq.qc.ca.
+     La pile de repli reste entièrement locale : si les polices distantes ne
+     se chargent pas (borne hors ligne), la page reste juste et lisible. */
+  --police: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --police-titre: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  --txt-xs: clamp(12px, 0.9svh + 0.25vw, 13px);
+  --txt-s: clamp(13px, 1.1svh + 0.3vw, 15px);
+  --txt-m: clamp(15px, 1.3svh + 0.35vw, 17px);
+  --txt-l: clamp(19px, 2svh + 0.55vw, 27px);
+  --txt-xl: clamp(26px, 3.4svh + 0.9vw, 46px);
+  --txt-score: clamp(40px, 7svh + 1.2vw, 68px);
 
   /* ----- Élévation ----- */
-  --ombre-carte: 0 24px 60px rgba(0, 0, 0, .35);
-  --ombre-douce: 0 4px 12px rgba(0, 0, 0, .14);
+  --ombre-douce: none;
+  --ombre-modale: 0 24px 64px rgba(0, 0, 0, .28);
 
   --transition: .16s ease;
+}
+
+/* =============================================================================
+   THÈME SOMBRE — palette d'origine de l'application (version 1.0 et 2.0 avant
+   l'alignement sur le site). Ne redéfinit que des jetons.
+   ========================================================================== */
+[data-theme="sombre"] {
+  --vert: #2E6B3E;
+  --vert-fonce: #1E4A2A;
+  --vert-clair: #A2D95A;
+  --vert-pale: #EAF5DA;
+  --vert-sombre: #1E4A2A;
+  --lime: #A2D95A;
+  --lime-fonce: #6FA22B;
+
+  --encre: #1E3A16;
+  --gris: #5C6660;
+  --gris-pale: #EEF3E6;
+  --trait: #D9E2CF;
+  --trait-fort: #C3D1B4;
+  --trait-epaisseur: 2px;
+  --noir: #142F1A;
+
+  --sur-vert: var(--blanc);
+
+  --dore: #E0A82E;
+  --erreur: #C0492F;
+  --erreur-fond: #F8E9E5;
+  --erreur-texte: #7A2C1C;
+  --succes-fond: #EAF5DA;
+  --attention-fond: #FDF0D9;
+
+  /* La carte crème flotte au centre d'un fond vert profond. */
+  --fond-page: radial-gradient(120% 120% at 50% 0%, #295C33 0%, #1B3F24 55%, #142F1A 100%);
+  --coque-fond: #F3F7EC;
+  --coque-largeur: min(960px, 100%);
+  --coque-largeur-large: min(1240px, 100%);
+  --coque-rayon: 26px;
+  --coque-ombre: 0 24px 60px rgba(0, 0, 0, .35);
+  --coque-marge: clamp(0px, 1.5svh, 18px) clamp(0px, 2vw, 18px);
+  --coque-alignement: center;
+
+  --surface: var(--blanc);
+  --surface-bloc: #FBFDF8;
+  --modale-fond: #F3F7EC;
+  --voile-fond: rgba(15, 30, 12, .72);
+
+  /* Le thème d'origine n'a pas de panneau : le contenu est posé sur la carte. */
+  --panneau-fond: transparent;
+  --panneau-rayon: 0;
+  --panneau-espace-v: 0;
+  --panneau-espace-h: 0;
+
+  --entete-fond: var(--vert);
+  --entete-texte: var(--blanc);
+  --entete-trait: transparent;
+  --entete-graisse: 800;
+
+  --pied-fond: #EEF3E6;
+  --pied-texte: var(--gris);
+  --pied-lien: var(--vert-fonce);
+  --pied-version: var(--gris);
+
+  --titre: var(--vert-fonce);
+  --graisse-titre: 800;
+  --graisse-sous-titre: 800;
+  --interlettre-titre: normal;
+  --valeur-forte: var(--vert);
+
+  --accent-fond: var(--lime);
+  --accent-texte: var(--vert-fonce);
+  --discret-fond: #E4EBDA;
+  --discret-fond-survol: #D7E2C8;
+  --discret-texte: var(--vert-fonce);
+  --danger-fond: var(--erreur);
+  --danger-texte: var(--blanc);
+  --danger-trait: transparent;
+
+  --champ-focus: var(--lime-fonce);
+  --anneau: var(--lime-fonce);
+  --avis-trait-epaisseur: 6px;
+  /* Étiquette d'origine : petites capitales grises, sans pilule. */
+  --etiquette-fond: transparent;
+  --etiquette-trait: transparent;
+  --etiquette-texte: var(--gris);
+  --etiquette-espace: 0;
+  --etiquette-casse: uppercase;
+  --etiquette-interlettre: 1px;
+  --pastille-fond: transparent;
+  --pastille-texte: var(--gris);
+  --pastille-espace: 0;
+  --barre-fond: #DFE7D4;
+  --barre-remplissage: var(--lime);
+  --option-survol: var(--lime-fonce);
+  --pointeur: var(--dore);
+  --roue-ombre: 0 12px 32px rgba(0, 0, 0, .25), 0 0 0 10px rgba(46, 107, 62, .10);
+  --nav-actif-fond: var(--vert);
+  --nav-actif-texte: var(--blanc);
+  --nav-actif-trait: var(--lime);
+  --nav-actif-compte-fond: rgba(255, 255, 255, .22);
+  --nav-actif-compte-texte: var(--blanc);
+
+  --rayon-s: 10px;
+  --rayon-m: 14px;
+  --rayon-l: 26px;
+
+  --police: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --police-titre: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+
+  --ombre-douce: 0 4px 12px rgba(0, 0, 0, .14);
+  --ombre-modale: 0 24px 60px rgba(0, 0, 0, .35);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,9 +293,11 @@ body {
   margin: 0;
   font-family: var(--police);
   font-size: var(--txt-m);
+  line-height: 1.55;
   color: var(--encre);
-  background: radial-gradient(120% 120% at 50% 0%, #295C33 0%, #1B3F24 55%, var(--vert-tres-fonce) 100%);
+  background: var(--fond-page);
   background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
   /* Pas de défilement horizontal, jamais. */
   overflow-x: hidden;
 }
@@ -83,24 +307,28 @@ body {
 .coque {
   height: 100dvh;
   display: flex;
-  align-items: center;
+  align-items: var(--coque-alignement);
   justify-content: center;
-  padding: clamp(0px, 1.5svh, 18px) clamp(0px, 2vw, 18px);
+  padding: var(--coque-marge);
 }
 
+/* Thème clair : la page occupe toute la largeur, comme craaq.qc.ca ; c'est le
+   contenu qui est tenu à une largeur de lecture. Thème sombre : une carte
+   crème centrée, arrondie et ombrée. Les deux passent par les mêmes jetons. */
 .carte {
-  width: min(960px, 100%);
+  width: var(--coque-largeur);
   max-height: 100%;
-  background: var(--creme);
-  border-radius: var(--rayon-l);
-  box-shadow: var(--ombre-carte);
+  background: var(--coque-fond);
+  border-radius: var(--coque-rayon);
+  box-shadow: var(--coque-ombre);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
-.carte.large { width: min(1240px, 100%); }
+.carte.large { width: var(--coque-largeur-large); }
 
-/* Sur très petit écran, la carte prend tout : pas de rayon ni de marge perdue. */
+/* Sur très petit écran, la carte prend tout : pas de rayon ni de marge perdue.
+   Sans effet en thème clair, où ces valeurs sont déjà nulles. */
 @media (max-width: 560px), (max-height: 560px) {
   .coque { padding: 0; }
   .carte { border-radius: 0; height: 100%; }
@@ -109,18 +337,33 @@ body {
 /* ----- En-tête ----- */
 .entete {
   flex: 0 0 auto;
-  background: var(--vert);
-  padding: var(--espace-2) clamp(14px, 3vw, 26px);
+  background: var(--entete-fond);
+  border-bottom: 1px solid var(--entete-trait);
+  padding: clamp(9px, 1.4svh, 15px) clamp(16px, 4vw, 44px);
+  min-height: clamp(54px, 8.5svh, 74px);
   display: flex;
   align-items: center;
-  gap: clamp(8px, 2vw, 16px);
+  gap: clamp(12px, 2vw, 22px);
 }
-.entete img { height: clamp(28px, 4.5svh, 46px); width: auto; }
+/* Deux logos officiels, un par thème : le logo horizontal est blanc, donc
+   invisible sur une en-tête claire ; le carré couleur l'est sur une en-tête
+   verte. Celui qui ne sert pas est retiré de l'arbre d'accessibilité. */
+.entete .logo-clair { height: clamp(28px, 4.4svh, 42px); width: auto; }
+.entete .logo-sombre { display: none; height: clamp(28px, 4.5svh, 46px); width: auto; }
+[data-theme="sombre"] .entete .logo-clair { display: none; }
+[data-theme="sombre"] .entete .logo-sombre { display: block; }
+
 .entete .titre {
-  color: var(--blanc);
-  font-weight: 800;
+  color: var(--entete-texte);
+  font-family: var(--police-titre);
+  font-weight: var(--entete-graisse);
   font-size: var(--txt-s);
-  line-height: 1.2;
+  line-height: 1.25;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-left: clamp(12px, 2vw, 22px);
+  border-left: 1px solid var(--entete-trait);
 }
 
 /* ----- Contenu : seule zone qui peut défiler, et seulement si nécessaire ----- */
@@ -129,77 +372,124 @@ body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--espace-3) clamp(16px, 4vw, 34px);
+  padding: var(--espace-4) clamp(16px, 5vw, 48px);
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.interieur { width: 100%; max-width: 660px; margin: 0 auto; }
-.interieur.large { max-width: none; }
+.interieur { width: 100%; max-width: 720px; margin: 0 auto; }
+.interieur.large { max-width: 1240px; }
 .centre { text-align: center; }
 .cache { display: none !important; }
 
-/* ----- Pied ----- */
+/* Panneau de contraste clair : la moitié verte des sections éditoriales du
+   site, transposée à un écran de borne. Transparent en thème sombre. */
+.panneau-clair {
+  background: var(--panneau-fond);
+  border-radius: var(--panneau-rayon);
+  padding: var(--panneau-espace-v) var(--panneau-espace-h);
+}
+
+/* ----- Pied de page ----- */
 .pied {
   flex: 0 0 auto;
-  background: #EEF3E6;
-  padding: var(--espace-1) clamp(16px, 4vw, 26px);
-  color: var(--gris);
+  background: var(--pied-fond);
+  color: var(--pied-texte);
+  padding: var(--espace-2) clamp(16px, 5vw, 48px);
   font-size: var(--txt-xs);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
-.pied a { color: var(--vert-fonce); font-weight: 700; text-decoration: none; }
+.pied a { color: var(--pied-lien); font-weight: 600; text-decoration: none; }
 .pied a:hover, .pied a:focus-visible { text-decoration: underline; }
-.pied .version { font-variant-numeric: tabular-nums; opacity: .8; }
+.pied .version { color: var(--pied-version); font-variant-numeric: tabular-nums; }
 
 /* =============================================================================
    Typographie
    ========================================================================== */
-h1 { margin: 0 0 var(--espace-2); font-size: var(--txt-xl); color: var(--vert-fonce); line-height: 1.15; }
-h2 { margin: 0 0 var(--espace-2); font-size: var(--txt-l); color: var(--vert-fonce); line-height: 1.2; }
-h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fonce); }
+h1 {
+  margin: 0 0 var(--espace-2);
+  font-family: var(--police-titre);
+  font-size: var(--txt-xl);
+  font-weight: var(--graisse-titre);
+  letter-spacing: var(--interlettre-titre);
+  color: var(--titre);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0 0 var(--espace-2);
+  font-family: var(--police-titre);
+  font-size: var(--txt-l);
+  font-weight: var(--graisse-sous-titre);
+  color: var(--titre);
+  line-height: 1.25;
+}
+h3 {
+  margin: 0 0 var(--espace-1);
+  font-family: var(--police-titre);
+  font-size: var(--txt-m);
+  font-weight: var(--graisse-sous-titre);
+  color: var(--titre);
+}
 
-.intro { color: var(--gris); font-size: var(--txt-m); line-height: 1.45; margin: 0 0 var(--espace-3); }
-.note { color: var(--gris); font-size: var(--txt-s); line-height: 1.45; }
+.intro { color: var(--gris); font-size: var(--txt-m); line-height: 1.6; margin: 0 0 var(--espace-3); }
+.centre .intro { max-width: 58ch; margin-left: auto; margin-right: auto; }
+.note { color: var(--gris); font-size: var(--txt-s); line-height: 1.55; }
 
 /* =============================================================================
-   Boutons
+   Boutons — pilules dans les deux thèmes
    ========================================================================== */
 .bouton {
-  font: inherit;
-  font-weight: 800;
+  font-family: var(--police);
+  font-weight: 600;
   font-size: var(--txt-m);
-  padding: clamp(10px, 1.6svh, 15px) clamp(20px, 4vw, 32px);
-  border: 2px solid transparent;
+  line-height: 1.2;
+  padding: clamp(11px, 1.5svh, 15px) clamp(22px, 3.4vw, 34px);
+  border: 1px solid transparent;
   border-radius: var(--rayon-pilule);
   cursor: pointer;
-  transition: background var(--transition), filter var(--transition);
+  text-decoration: none;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   /* Cible tactile confortable, y compris sur borne. */
-  min-height: 44px;
+  min-height: 46px;
 }
-.bouton.principal { background: var(--vert); color: var(--blanc); }
+.bouton.principal { background: var(--vert); color: var(--sur-vert); }
 .bouton.principal:hover:not([disabled]) { background: var(--vert-fonce); }
-.bouton.accent { background: var(--lime); color: var(--vert-fonce); }
-.bouton.accent:hover:not([disabled]) { filter: brightness(1.06); }
-.bouton.discret { background: #E4EBDA; color: var(--vert-fonce); font-size: var(--txt-s); padding: 10px 18px; }
-.bouton.discret:hover:not([disabled]) { background: #D7E2C8; }
-.bouton.danger { background: var(--erreur); color: var(--blanc); }
-.bouton.danger:hover:not([disabled]) { filter: brightness(1.08); }
-.bouton.petit { font-size: var(--txt-s); padding: 8px 14px; min-height: 36px; }
-.bouton[disabled] { opacity: .5; cursor: default; }
+
+/* L'action la plus affirmée : pilule noire en clair, lime en sombre. */
+.bouton.accent { background: var(--accent-fond); color: var(--accent-texte); letter-spacing: .02em; }
+.bouton.accent:hover:not([disabled]) { filter: brightness(1.08); }
+
+/* Pilule discrète : le traitement du bouton « Se connecter » du site. */
+.bouton.discret {
+  background: var(--discret-fond);
+  color: var(--discret-texte);
+  font-size: var(--txt-s);
+  padding: 10px 20px;
+  min-height: 40px;
+}
+.bouton.discret:hover:not([disabled]) { background: var(--discret-fond-survol); }
+
+/* Destructif : contour en thème clair, aplat en thème sombre. L'éditeur
+   d'administration aligne beaucoup de ces boutons ; en aplat rouge sur fond
+   blanc, ils écrasaient le contenu. */
+.bouton.danger { background: var(--danger-fond); color: var(--danger-texte); border-color: var(--danger-trait); }
+.bouton.danger:hover:not([disabled]) { background: var(--erreur); border-color: var(--erreur); color: var(--blanc); }
+.bouton.petit { font-size: var(--txt-s); padding: 7px 16px; min-height: 34px; }
+.bouton[disabled] { opacity: .45; cursor: default; }
 
 /* Anneau de focus visible au clavier, partout. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--lime-fonce);
+  outline: 3px solid var(--anneau);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -218,52 +508,58 @@ h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fon
    Champs de formulaire
    ========================================================================== */
 .champ { margin-bottom: var(--espace-2); text-align: left; }
-.champ > label, .champ .libelle { display: block; font-weight: 700; font-size: var(--txt-s); margin-bottom: 5px; }
-.champ .aide { font-size: var(--txt-xs); color: var(--gris); margin: -1px 0 5px; }
+.champ > label, .champ .libelle { display: block; font-weight: 600; font-size: var(--txt-s); margin-bottom: 6px; }
+.champ .aide { font-size: var(--txt-xs); color: var(--gris); margin: -2px 0 6px; }
 .champ input[type=text], .champ input[type=email], .champ input[type=password],
 .champ input[type=number], .champ input[type=url], .champ select, .champ textarea {
   width: 100%;
-  font: inherit;
+  font-family: var(--police);
   font-size: var(--txt-m);
-  padding: 11px 13px;
-  border: 2px solid var(--creme-bordure);
-  border-radius: 12px;
-  background: var(--blanc);
+  padding: 11px 14px;
+  border: var(--trait-epaisseur) solid var(--trait);
+  border-radius: var(--rayon-m);
+  background: var(--surface);
   color: var(--encre);
+  transition: border-color var(--transition);
 }
-.champ textarea { min-height: 80px; resize: vertical; font-size: var(--txt-s); }
-.champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: var(--lime-fonce); }
+.champ textarea { min-height: 84px; resize: vertical; font-size: var(--txt-s); line-height: 1.55; }
+.champ input:hover, .champ select:hover, .champ textarea:hover { border-color: var(--trait-fort); }
+.champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: var(--champ-focus); }
 /* Un champ imposé par une case à cocher doit se voir comme tel : la règle
-   ci-dessus fixe fond blanc et encre pleine, qui masquaient le grisage que le
-   navigateur applique par défaut. */
+   ci-dessus fixe fond de surface et encre pleine, qui masquaient le grisage que
+   le navigateur applique par défaut. */
 .champ input:disabled, .champ select:disabled, .champ textarea:disabled {
-  background: var(--creme);
-  border-color: var(--creme-bordure);
+  background: var(--gris-pale);
+  border-color: var(--trait);
   color: var(--gris);
   cursor: not-allowed;
 }
+/* Cases et boutons radio : la coche prend le vert de la marque. */
+input[type=checkbox], input[type=radio] { accent-color: var(--vert-sombre); width: 18px; height: 18px; }
 .champ.en-erreur input, .champ.en-erreur select, .champ.en-erreur textarea { border-color: var(--erreur); }
-.champ .message-erreur { color: var(--erreur); font-size: var(--txt-xs); font-weight: 700; margin-top: 5px; }
+.champ .message-erreur { color: var(--erreur); font-size: var(--txt-xs); font-weight: 600; margin-top: 6px; }
 
 /* =============================================================================
    Messages
    ========================================================================== */
 .avis {
   padding: var(--espace-2) var(--espace-3);
-  border-radius: var(--rayon-s);
+  border: 1px solid var(--trait);
+  border-left: var(--avis-trait-epaisseur) solid;
+  border-radius: var(--rayon-m);
   font-size: var(--txt-s);
-  line-height: 1.45;
+  line-height: 1.55;
   margin-bottom: var(--espace-2);
-  border-left: 6px solid;
   text-align: left;
 }
-.avis.info { background: #EEF5E2; border-left-color: var(--lime-fonce); }
+.avis.info { background: var(--vert-pale); border-left-color: var(--vert); }
+.avis.succes { background: var(--succes-fond); border-left-color: var(--vert); }
 .avis.attention { background: var(--attention-fond); border-left-color: var(--dore); }
-.avis.erreur { background: var(--erreur-fond); border-left-color: var(--erreur); color: #7A2C1C; font-weight: 600; }
-.avis.succes { background: var(--succes-fond); border-left-color: var(--lime-fonce); }
+.avis.erreur { background: var(--erreur-fond); border-left-color: var(--erreur); color: var(--erreur-texte); font-weight: 500; }
 .avis ul { margin: 6px 0 0; padding-left: 20px; }
 .avis p:first-child { margin-top: 0; }
 .avis p:last-child { margin-bottom: 0; }
+.avis a { color: var(--vert-sombre); font-weight: 600; }
 
 /* =============================================================================
    États de chargement
@@ -279,7 +575,7 @@ h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fon
 .rouet {
   width: 34px;
   height: 34px;
-  border: 4px solid var(--creme-bordure);
+  border: 3px solid var(--trait);
   border-top-color: var(--vert);
   border-radius: 50%;
   animation: rouet-tourne .8s linear infinite;
@@ -292,7 +588,7 @@ h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fon
 .voile {
   position: fixed;
   inset: 0;
-  background: rgba(15, 30, 12, .72);
+  background: var(--voile-fond);
   display: none;
   align-items: center;
   justify-content: center;
@@ -301,22 +597,38 @@ h3 { margin: 0 0 var(--espace-1); font-size: var(--txt-m); color: var(--vert-fon
 }
 .voile.visible { display: flex; }
 .modale {
-  background: var(--creme);
-  border-radius: 24px;
+  background: var(--modale-fond);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-l);
   max-width: 460px;
   width: 100%;
   max-height: 100%;
   overflow-y: auto;
   text-align: center;
   padding: var(--espace-4) var(--espace-3);
-  box-shadow: var(--ombre-carte);
+  box-shadow: var(--ombre-modale);
 }
-.modale .etiquette { color: var(--gris); font-weight: 700; letter-spacing: 1px; font-size: var(--txt-xs); }
+/* Étiquette : pilule verte en thème clair, petites capitales grises en sombre. */
+.modale .etiquette {
+  display: inline-block;
+  margin: 0;
+  padding: var(--etiquette-espace);
+  border: 1px solid var(--etiquette-trait);
+  border-radius: var(--rayon-pilule);
+  background: var(--etiquette-fond);
+  color: var(--etiquette-texte);
+  font-weight: 600;
+  font-size: var(--txt-xs);
+  text-transform: var(--etiquette-casse);
+  letter-spacing: var(--etiquette-interlettre);
+}
 .modale .lot {
+  font-family: var(--police-titre);
   font-size: var(--txt-xl);
-  font-weight: 900;
-  color: var(--vert);
-  margin: var(--espace-1) 0 var(--espace-2);
+  font-weight: 800;
+  letter-spacing: var(--interlettre-titre);
+  color: var(--valeur-forte);
+  margin: var(--espace-2) 0 var(--espace-3);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }

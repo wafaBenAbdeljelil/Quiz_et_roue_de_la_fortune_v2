@@ -41,6 +41,12 @@ Aucune dépendance npm, aucun bundler. Une seule bibliothèque externe, chargée
 depuis un CDN à version épinglée : `@supabase/supabase-js@2.119.2`, justifiée par
 la gestion des sessions d’authentification.
 
+Les pages demandent aussi les polices **Inter** et **Inter Tight** à Google Fonts,
+celles du site craaq.qc.ca. Le chargement est non bloquant (`display=swap`) et la
+pile système prend le relais si elles n’arrivent pas : une borne sans réseau reste
+lisible. Pour supprimer cet appel, retirer les trois balises `<link>` des deux
+pages — le reste de l’habillage ne bouge pas.
+
 ## Installation
 
 > **Déjà fait.** Le projet Supabase `craaq-quiz-roue` existe (région
@@ -54,6 +60,8 @@ la gestion des sessions d’authentification.
    - `supabase/migrations/0003_droits_minimaux.sql`
    - `supabase/migrations/0004_search_path_fonctions.sql`
    - `supabase/migrations/0005_safeupdate_delete.sql`
+   - `supabase/migrations/0006_lot_rejouer.sql`
+   - `supabase/migrations/0007_theme.sql`
 3. Créer au moins un compte d’administration : **Authentication → Users → Add user**
    (courriel + mot de passe, « Auto Confirm User » activé). L’application n’offre
    aucune inscription : sans ce compte, `/admin/` reste inaccessible.

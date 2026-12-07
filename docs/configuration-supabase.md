@@ -32,11 +32,17 @@ pas à l’application mais à l’administration directe de PostgreSQL.
    — rend les deux fonctions de remplacement compatibles avec le garde-fou
    `safeupdate`. **Ne pas la sauter** : sans elle, tout enregistrement depuis
    l’administration échoue sur « DELETE requires a WHERE clause ».
+6. [`../supabase/migrations/0006_lot_rejouer.sql`](../supabase/migrations/0006_lot_rejouer.sql)
+   — ajoute la colonne `lots.rejouer` (tour supplémentaire).
+7. [`../supabase/migrations/0007_theme.sql`](../supabase/migrations/0007_theme.sql)
+   — ajoute la colonne `app_config.theme`. Sans elle, la rubrique **Thème** de
+   l’administration échoue sur « Could not find the 'theme' column of
+   'app_config' in the schema cache ».
 
 La migration 0002 est rejouable : elle vide puis réalimente les questions et
 les lots. **Elle écrase donc les modifications faites depuis l’administration** ;
 ne la relancer qu’en connaissance de cause. Les migrations 0003 et 0004 sont
-rejouables sans effet de bord.
+rejouables sans effet de bord, tout comme les migrations 0005 à 0007.
 
 > **Pourquoi 0003 existe.** Deux mécanismes donnent des droits qu’on n’a pas
 > demandés : PostgreSQL accorde `EXECUTE` à `PUBLIC` sur toute fonction créée,

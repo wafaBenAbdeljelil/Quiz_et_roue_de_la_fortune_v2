@@ -17,6 +17,17 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
   fois épuisé. Coché avec **Lot illimité**, il n’est jamais décompté et peut
   ressortir indéfiniment. Cocher la case **impose le libellé « Rejouez! »** et
   grise le champ ; décocher restitue le texte précédent.
+- **Rubrique « Thème » dans l'administration** (colonne `app_config.theme`,
+  migration 0007). Deux thèmes au choix, appliqués au quiz, à la roue et à
+  l'administration, pour tous les appareils : **Clair**, l'identité du site
+  craaq.qc.ca, et **Sombre**, la palette d'origine de l'application. Cliquer
+  une carte applique le thème aussitôt, à titre d'aperçu ; « Revenir au thème
+  enregistré » annule. Le thème fait partie de l'export et de l'import JSON.
+  Techniquement : `src/ui/theme.css` ne porte plus aucune couleur en dur dans
+  ses règles, seulement des jetons que `[data-theme="sombre"]` redéfinit ; les
+  noms de thème sont une règle de domaine (`src/domaine/theme.js`), les
+  couleurs une affaire d'interface (`src/ui/theme.js`), y compris la palette
+  de la roue, qui est peinte sur un canvas hors de portée du CSS.
 - **Base de données distante (Supabase / PostgreSQL)** : la configuration, les
   questions, les lots, la version et les statistiques y sont centralisés.
   Une modification faite dans l’administration est visible sur tous les appareils.
@@ -50,7 +61,23 @@ Versionnement sémantique : `MAJEUR.MINEUR.CORRECTIF`.
   typographie et espacements fluides (`clamp`), roue dimensionnée sur la plus
   petite des contraintes de largeur et de hauteur. Aucun défilement horizontal ;
   aucun défilement vertical sur les écrans courants.
-- **Logos** : extraits du HTML (base64) vers `assets/`, mis en cache par le navigateur.
+- **Refonte visuelle alignée sur `craaq.qc.ca`** : fond blanc à la place du
+  dégradé vert sombre, en-tête claire avec le logo à gauche, pied de page noir
+  à liens verts, surfaces blanches cernées d'un filet de 1 px sans ombre
+  portée, boutons en pilule, panneaux vert pâle sur l'accueil, le résultat et
+  le lot gagné, polices Inter et Inter Tight. Palette et typographie relevées
+  sur le site officiel (PRD §7.6). Le texte des boutons verts reste en encre
+  `#212529`, comme sur le site : c'est le seul choix qui tient le niveau AA.
+- **Roue** : secteurs repeints dans la nouvelle palette — vert CRAAQ et neutres
+  sombres en alternance —, halo vert pâle à la place de l'ombre portée,
+  aiguille en encre.
+- **Boutons destructifs** de l'administration : contour rouge plutôt qu'aplat,
+  rempli au survol. Alignés les uns sous les autres dans l'éditeur, les aplats
+  écrasaient le contenu.
+- **Logos** : extraits du HTML (base64) vers `assets/`, mis en cache par le
+  navigateur. L'en-tête porte le carré couleur en thème clair et l'horizontal
+  blanc en thème sombre — chacun est invisible sur le fond de l'autre. Le carré
+  couleur sert aussi de favicon.
 - **Compteur de bonnes réponses** : mis à jour dès la réponse, et non à la question suivante.
 - **Libellés de la roue** : ceux de la moitié gauche s’affichaient à l’envers ;
   ils pivotent désormais d’un demi-tour pour rester lisibles sur tout le pourtour.

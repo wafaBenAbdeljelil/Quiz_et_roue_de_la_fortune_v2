@@ -10,6 +10,7 @@ const etat = {
   accueilTitre: 'Testez vos connaissances!',
   accueilTexte: 'Répondez au quiz, puis tentez votre chance à la roue de la fortune. Obtenez {seuil} ou plus de bonnes réponses pour débloquer la roue!',
   seuilReussite: 50,
+  theme: 'clair',
   mailchimpUrl: 'https://mailchi.mp/578881cc5d7e/j37k0bm745',
   mailchimpParamLot: null,
   questions: [

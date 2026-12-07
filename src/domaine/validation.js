@@ -7,6 +7,8 @@
  * d'envoyer quoi que ce soit.
  */
 
+import { themeConnu } from './theme.js';
+
 function resultat(erreurs) {
   return { valide: erreurs.length === 0, erreurs };
 }
@@ -92,6 +94,13 @@ export function validerVersion(version) {
     : resultat(['La version doit suivre le format MAJEUR.MINEUR.CORRECTIF, par exemple 2.0.1.']);
 }
 
+/* ----- Thème de l'interface ----- */
+export function validerTheme(theme) {
+  return themeConnu(theme)
+    ? valide()
+    : resultat([`Le thème « ${theme} » n'existe pas. Choisissez « clair » ou « sombre ».`]);
+}
+
 /* ----- Réglages généraux ----- */
 export function validerReglages(reglages) {
   let e = [];
@@ -101,6 +110,7 @@ export function validerReglages(reglages) {
 
   e = e.concat(validerSeuil(reglages?.seuilReussite).erreurs);
   e = e.concat(validerVersion(reglages?.version).erreurs);
+  e = e.concat(validerTheme(reglages?.theme).erreurs);
 
   const url = String(reglages?.mailchimpUrl || '').trim();
   if (!/^https:\/\/\S+$/.test(url)) {

@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Administration — Quiz CRAAQ</title>
-<link rel="icon" href="../assets/logo-craaq.png">
+<link rel="icon" href="../assets/logo-craaq-moyeu.jpg">
+<!-- Polices du site craaq.qc.ca. Chargement non bloquant (display=swap) :
+     si elles sont indisponibles, la pile système prend le relais. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;500;600&display=swap">
 <link rel="stylesheet" href="../src/ui/theme.css">
 <link rel="stylesheet" href="../src/ui/admin.css">
 </head>
@@ -15,7 +20,8 @@
   <div class="carte admin">
 
     <header class="entete">
-      <img src="../assets/logo-craaq.png" alt="CRAAQ" width="731" height="225">
+      <img class="logo-clair" src="../assets/logo-craaq-moyeu.jpg" alt="CRAAQ" width="388" height="388">
+      <img class="logo-sombre" src="../assets/logo-craaq.png" alt="CRAAQ" width="731" height="225">
       <div class="titre">Administration</div>
       <div class="compte cache" id="bloc-compte">
         <span class="courriel" id="compte-courriel"></span>
@@ -82,6 +88,7 @@
               <button class="nav-item" data-section="roue" type="button">
                 <span>Roue de la fortune</span><span class="nav-compte" id="compte-lots">0</span>
               </button>
+              <button class="nav-item" data-section="theme" type="button">Thème</button>
               <button class="nav-item" data-section="mailchimp" type="button">Mailchimp</button>
               <button class="nav-item" data-section="compte" type="button">Mot de passe</button>
               <button class="nav-item" data-section="sauvegarde" type="button">Sauvegarde</button>
@@ -164,6 +171,49 @@
                   <button class="bouton discret" id="lots-ajouter" type="button">+ Ajouter un choix</button>
                   <button class="bouton discret" id="lots-reinitialiser" type="button">Réinitialiser les quantités</button>
                   <button class="bouton principal" id="lots-enregistrer" type="button">Enregistrer la roue</button>
+                </div>
+              </div>
+
+              <!-- ---------- Thème ---------- -->
+              <div class="section cache" data-section="theme">
+                <h2>Thème de l’interface</h2>
+                <div class="avis cache" id="avis-theme" role="status"></div>
+                <p class="note">
+                  Le thème s’applique au quiz, à la roue et à cette page d’administration,
+                  sur tous les appareils. Cliquer sur une carte l’applique immédiatement,
+                  pour que vous le voyiez ; rien n’est conservé tant que vous n’avez pas
+                  cliqué sur <strong>Enregistrer</strong>.
+                </p>
+
+                <div class="choix-themes" role="radiogroup" aria-label="Thème de l’interface">
+                  <label class="carte-theme">
+                    <span class="intitule">
+                      <input type="radio" name="theme" value="clair">
+                      <span>Clair</span>
+                    </span>
+                    <span class="nuancier clair" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span class="note">
+                      Fond blanc, vert CRAAQ, pied de page noir, polices Inter.
+                      Reprend l’identité du site craaq.qc.ca.
+                    </span>
+                  </label>
+
+                  <label class="carte-theme">
+                    <span class="intitule">
+                      <input type="radio" name="theme" value="sombre">
+                      <span>Sombre</span>
+                    </span>
+                    <span class="nuancier sombre" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span class="note">
+                      Fond vert profond, carte crème, accents lime.
+                      Palette d’origine de l’application.
+                    </span>
+                  </label>
+                </div>
+
+                <div class="actions gauche">
+                  <button class="bouton principal" id="theme-enregistrer" type="button">Enregistrer</button>
+                  <button class="bouton discret" id="theme-annuler" type="button">Revenir au thème enregistré</button>
                 </div>
               </div>
 

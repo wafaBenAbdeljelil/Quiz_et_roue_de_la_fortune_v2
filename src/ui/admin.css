@@ -1,44 +1,56 @@
 /* =============================================================================
    Interface d'administration.
+
+   Même langage visuel que l'interface cliente et que craaq.qc.ca : fond blanc,
+   panneaux cernés d'un filet, pilules vertes et noires, pied de page noir.
    Contrairement à l'interface cliente, le défilement vertical y est normal :
    c'est un outil de travail, pas un parcours de borne.
    ========================================================================== */
 
-.carte.admin { width: min(1240px, 100%); }
+.carte.admin { width: var(--coque-largeur-large); }
 
+/* Le bloc de compte occupe la droite de l'en-tête, comme « Se connecter »
+   sur le site. */
 .entete .compte {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: var(--espace-2);
-  color: var(--blanc);
+  color: var(--entete-texte);
   font-size: var(--txt-xs);
 }
-.entete .compte .courriel { opacity: .85; overflow-wrap: anywhere; }
+/* L'adresse se tronque plutôt que de passer à la ligne : l'en-tête garde sa
+   hauteur, même sur un téléphone. */
+.entete .compte .courriel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(42vw, 260px);
+}
 
 /* ----- Disposition : navigation latérale + panneau ----- */
 .disposition { display: flex; gap: var(--espace-3); align-items: flex-start; }
 
 .nav-laterale {
-  flex: 0 0 232px;
+  flex: 0 0 240px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   position: sticky;
   top: 0;
-  background: var(--blanc);
-  border: 1px solid var(--creme-bordure);
+  background: var(--surface);
+  border: 1px solid var(--trait);
   border-radius: var(--rayon-m);
-  padding: 9px;
+  padding: 8px;
 }
 .nav-item {
-  font: inherit;
-  font-weight: 700;
+  font-family: var(--police);
+  font-weight: 600;
   font-size: var(--txt-s);
   text-align: left;
-  padding: 10px 13px;
+  padding: 10px 14px;
   border: none;
-  border-left: 4px solid transparent;
+  border-left: 3px solid transparent;
   border-radius: var(--rayon-s);
   background: none;
   color: var(--gris);
@@ -50,31 +62,36 @@
   gap: 10px;
   min-height: 42px;
 }
-.nav-item:hover { background: #EEF3E6; color: var(--vert-fonce); }
-.nav-item.actif { background: var(--vert); color: var(--blanc); border-left-color: var(--lime); }
+.nav-item:hover { background: var(--gris-pale); color: var(--encre); }
+.nav-item.actif {
+  background: var(--nav-actif-fond);
+  color: var(--nav-actif-texte);
+  font-weight: 700;
+  border-left-color: var(--nav-actif-trait);
+}
 .nav-compte {
   flex: 0 0 auto;
   min-width: 24px;
   text-align: center;
-  padding: 1px 8px;
+  padding: 2px 9px;
   border-radius: var(--rayon-pilule);
-  background: #EEF3E6;
-  color: var(--vert-fonce);
+  background: var(--gris-pale);
+  color: var(--titre);
   font-size: var(--txt-xs);
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.nav-item.actif .nav-compte { background: rgba(255, 255, 255, .22); color: var(--blanc); }
+.nav-item.actif .nav-compte { background: var(--nav-actif-compte-fond); color: var(--nav-actif-compte-texte); }
 
 .panneau { flex: 1 1 auto; min-width: 0; }
 
 .section {
-  background: var(--blanc);
-  border: 1px solid var(--creme-bordure);
+  background: var(--surface);
+  border: 1px solid var(--trait);
   border-radius: var(--rayon-m);
-  padding: var(--espace-3) clamp(14px, 2.5vw, 22px);
+  padding: var(--espace-3) clamp(16px, 2.5vw, 26px);
 }
-.section.dangereuse { border-color: #E8C4BA; }
+.section.dangereuse { border-color: var(--erreur); }
 
 .grille-2 {
   display: grid;
@@ -84,11 +101,11 @@
 
 /* ----- Éditeurs répétables (questions, lots) ----- */
 .bloc {
-  border: 1px solid var(--creme-bordure);
+  border: 1px solid var(--trait);
   border-radius: var(--rayon-m);
   padding: var(--espace-2) var(--espace-3);
   margin-bottom: var(--espace-2);
-  background: #FBFDF8;
+  background: var(--surface-bloc);
 }
 .bloc-entete {
   display: flex;
@@ -98,8 +115,13 @@
   flex-wrap: wrap;
   margin-bottom: var(--espace-2);
 }
-.bloc-entete .rang { font-weight: 800; color: var(--vert-fonce); font-size: var(--txt-s); }
-.bloc-outils { display: flex; gap: 6px; flex-wrap: wrap; }
+.bloc-entete .rang {
+  font-family: var(--police-titre);
+  font-weight: 700;
+  color: var(--titre);
+  font-size: var(--txt-s);
+}
+.bloc-outils { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .ligne-option {
   display: grid;
@@ -107,7 +129,7 @@
   gap: var(--espace-2);
   align-items: start;
   padding: var(--espace-1) 0;
-  border-top: 1px dashed var(--creme-bordure);
+  border-top: 1px solid var(--trait);
 }
 .ligne-option:first-of-type { border-top: none; }
 .ligne-option .marqueur {
@@ -115,12 +137,12 @@
   align-items: center;
   gap: 6px;
   font-size: var(--txt-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--gris);
   padding-top: 10px;
   white-space: nowrap;
 }
-.ligne-option input[type=radio] { width: 20px; height: 20px; }
+.ligne-option input[type=radio] { width: 20px; height: 20px; accent-color: var(--vert-sombre); }
 
 /* ----- Tuiles de statistiques ----- */
 .tuiles {
@@ -129,22 +151,24 @@
   gap: var(--espace-2);
 }
 .tuile {
-  background: #EEF5E2;
-  border: 1px solid var(--creme-bordure);
+  background: var(--vert-pale);
+  border: 1px solid var(--trait);
   border-radius: var(--rayon-m);
   padding: var(--espace-3);
 }
 .tuile .valeur {
-  font-size: clamp(30px, 5svh, 44px);
-  font-weight: 900;
-  color: var(--vert);
+  font-family: var(--police-titre);
+  font-size: clamp(30px, 5svh, 46px);
+  font-weight: 800;
+  letter-spacing: var(--interlettre-titre);
+  color: var(--valeur-forte);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.tuile .libelle { font-size: var(--txt-s); color: var(--gris); font-weight: 700; margin-top: 6px; }
+.tuile .libelle { font-size: var(--txt-s); color: var(--gris); font-weight: 500; margin-top: 8px; }
 
 /* ----- Connexion ----- */
-.connexion { max-width: 380px; margin: 0 auto; }
+.connexion { max-width: 400px; margin: 0 auto; }
 
 /* ----- Barre d'état d'enregistrement ----- */
 .barre-etat {
@@ -155,7 +179,7 @@
   align-items: center;
   flex-wrap: wrap;
   padding: var(--espace-2) 0 0;
-  background: linear-gradient(to top, var(--creme) 70%, transparent);
+  background: linear-gradient(to top, var(--coque-fond) 72%, transparent);
 }
 
 /* ----- Mobile et tablette ----- */
@@ -170,11 +194,64 @@
     padding: 7px;
     scrollbar-width: thin;
   }
-  .nav-item { flex: 0 0 auto; border-left: none; border-bottom: 4px solid transparent; }
-  .nav-item.actif { border-left-color: transparent; border-bottom-color: var(--lime); }
+  .nav-item { flex: 0 0 auto; border-left: none; border-bottom: 3px solid transparent; }
+  .nav-item.actif { border-left-color: transparent; border-bottom-color: var(--nav-actif-trait); }
 }
 
 /* L'administration peut défiler : on relâche la contrainte de hauteur. */
 body.page-admin .coque { height: auto; min-height: 100dvh; align-items: flex-start; }
-body.page-admin .carte { max-height: none; }
+body.page-admin .carte { max-height: none; min-height: 100dvh; }
 body.page-admin .contenu { overflow: visible; justify-content: flex-start; }
+
+/* =============================================================================
+   Rubrique « Thème »
+   Deux cartes de choix, chacune avec un nuancier de quatre aplats. Le nuancier
+   est décoratif : les couleurs y sont écrites en dur, puisqu'il doit montrer
+   l'autre thème que celui actuellement appliqué.
+   ========================================================================== */
+.choix-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--espace-2);
+  margin-bottom: var(--espace-3);
+}
+.carte-theme {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  background: var(--surface);
+  border: var(--trait-epaisseur) solid var(--trait);
+  border-radius: var(--rayon-m);
+  padding: var(--espace-2) var(--espace-3) var(--espace-3);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+.carte-theme:hover { border-color: var(--trait-fort); }
+.carte-theme:has(input:checked) { border-color: var(--vert); background: var(--vert-pale); }
+.carte-theme:has(input:focus-visible) { outline: 3px solid var(--anneau); outline-offset: 2px; }
+.carte-theme .intitule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: var(--txt-m);
+  color: var(--titre);
+}
+.carte-theme .intitule input { margin: 0; flex: 0 0 auto; }
+.carte-theme .note { margin: 0; }
+.nuancier {
+  display: flex;
+  height: 44px;
+  border-radius: var(--rayon-s);
+  overflow: hidden;
+  border: 1px solid var(--trait);
+}
+.nuancier i { flex: 1 1 0; }
+.nuancier.clair i:nth-child(1) { background: #FFFFFF; }
+.nuancier.clair i:nth-child(2) { background: #F1F7E9; }
+.nuancier.clair i:nth-child(3) { background: #74BE43; }
+.nuancier.clair i:nth-child(4) { background: #212529; }
+.nuancier.sombre i:nth-child(1) { background: #F3F7EC; }
+.nuancier.sombre i:nth-child(2) { background: #A2D95A; }
+.nuancier.sombre i:nth-child(3) { background: #2E6B3E; }
+.nuancier.sombre i:nth-child(4) { background: #1E4A2A; }

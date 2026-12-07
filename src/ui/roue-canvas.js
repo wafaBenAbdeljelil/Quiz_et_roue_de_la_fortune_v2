@@ -6,7 +6,8 @@
  * rester net aussi bien sur une borne tactile que sur un téléphone.
  */
 
-import { COULEURS_SECTEUR, COULEURS_TEXTE, melanger } from '../domaine/roue.js';
+import { melanger } from '../domaine/roue.js';
+import { paletteRoue } from './theme.js';
 
 const DUREE_ROTATION_MS = 4200;
 
@@ -57,6 +58,10 @@ export class RoueCanvas {
     ctx.clearRect(0, 0, rayon * 2, rayon * 2);
     if (n === 0) return;
 
+    // La palette est relue à chaque dessin : changer de thème suffit à
+    // repeindre la roue, sans rien recréer.
+    const palette = paletteRoue();
+
     const secteur = (2 * Math.PI) / n;
     // Les tailles de texte suivent le diamètre réel : lisible partout.
     const taillePolice = Math.max(11, Math.round(rayon * (n > 8 ? 0.058 : 0.072)));
@@ -68,7 +73,7 @@ export class RoueCanvas {
       ctx.moveTo(rayon, rayon);
       ctx.arc(rayon, rayon, rayon - 4, debut, debut + secteur);
       ctx.closePath();
-      ctx.fillStyle = COULEURS_SECTEUR[k % COULEURS_SECTEUR.length];
+      ctx.fillStyle = palette.secteurs[k % palette.secteurs.length];
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.55)';
       ctx.lineWidth = 2;
@@ -88,8 +93,8 @@ export class RoueCanvas {
       ctx.translate(rayon, rayon);
       ctx.rotate(aGauche ? milieu + Math.PI : milieu);
       ctx.textAlign = aGauche ? 'left' : 'right';
-      ctx.fillStyle = COULEURS_TEXTE[k % COULEURS_TEXTE.length];
-      ctx.font = `700 ${taillePolice}px 'Segoe UI', Arial, sans-serif`;
+      ctx.fillStyle = palette.textes[k % palette.textes.length];
+      ctx.font = `${palette.graisse} ${taillePolice}px ${palette.police}`;
       this.#ecrireLibelle(this.lots[k].libelle, aGauche ? -abscisse : abscisse, taillePolice);
       ctx.restore();
     }
@@ -97,7 +102,7 @@ export class RoueCanvas {
     ctx.beginPath();
     ctx.arc(rayon, rayon, rayon - 4, 0, 2 * Math.PI);
     ctx.lineWidth = Math.max(4, rayon * 0.026);
-    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeStyle = palette.anneau;
     ctx.stroke();
   }
 

@@ -4,6 +4,7 @@
  */
 
 import { obtenirClient, executer } from './client.js';
+import { normaliserTheme } from '../domaine/theme.js';
 
 /**
  * @typedef {Object} Configuration
@@ -11,6 +12,7 @@ import { obtenirClient, executer } from './client.js';
  * @property {string}  accueilTitre
  * @property {string}  accueilTexte
  * @property {number}  seuilReussite
+ * @property {string}  theme
  * @property {string}  mailchimpUrl
  * @property {?string} mailchimpParamLot
  * @property {Array}   questions
@@ -23,6 +25,9 @@ function versReglages(ligne) {
     accueilTitre: ligne.accueil_titre,
     accueilTexte: ligne.accueil_texte,
     seuilReussite: Number(ligne.seuil_reussite),
+    // Une base d'avant la migration 0007 ne renvoie rien : on retombe sur le
+    // thème par défaut plutôt que de casser l'affichage.
+    theme: normaliserTheme(ligne.theme),
     mailchimpUrl: ligne.mailchimp_url,
     mailchimpParamLot: ligne.mailchimp_param_lot || null
   };
@@ -81,6 +86,7 @@ export async function enregistrerReglages(reglages) {
       accueil_titre: reglages.accueilTitre,
       accueil_texte: reglages.accueilTexte,
       seuil_reussite: reglages.seuilReussite,
+      theme: normaliserTheme(reglages.theme),
       mailchimp_url: reglages.mailchimpUrl,
       mailchimp_param_lot: reglages.mailchimpParamLot || null,
       maj_le: new Date().toISOString()

@@ -491,8 +491,47 @@ Résolutions cibles : tablette 1024 x 768 et plus, écran de bureau 1920 x 1080.
 
 ### 7.6 Identité visuelle
 
-Palette CRAAQ : vert `#2E6B3E`, vert foncé `#1E4A2A`, lime `#A2D95A`, crème `#F3F7EC`,
-encre `#1E3A16`, doré `#E0A82E`. Logos officiels fournis (horizontal blanc, carré couleur).
+L'application offre **deux thèmes**, choisis dans la rubrique « Thème » de l'administration
+et stockés dans `app_config.theme` : le choix vaut donc pour tous les appareils. Le nom du
+thème est posé sur `<html data-theme="…">` ; `src/ui/theme.css` ne contient aucune couleur
+en dur dans ses règles, seulement des jetons redéfinis par thème.
+
+#### Thème « clair » (par défaut)
+
+L'interface reprend le langage visuel de **craaq.qc.ca**. Les valeurs ci-dessous ont été
+relevées sur le site officiel.
+
+Palette : vert CRAAQ `#74BE43` (aplats et boutons principaux), vert clair `#A4D483`
+(liens sur fond noir), vert pâle `#F1F7E9` (panneaux de contraste), vert sombre `#467328`
+(texte vert sur fond clair), encre `#212529`, gris `#495057`, noir `#000000`, blanc
+`#FFFFFF`. Doré `#C8880E` et rouge `#B42318` restent réservés aux états (avertissement,
+erreur) : ils portent une information, pas une décoration.
+
+Typographie : **Inter** pour le texte, **Inter Tight** pour les titres, comme sur le site.
+Le chargement est non bloquant et la pile système prend le relais si les polices sont
+indisponibles — une borne hors ligne reste lisible.
+
+Principes de mise en page repris du site : fond blanc, en-tête claire avec le logo à gauche,
+surfaces blanches cernées d'un filet de 1 px sans ombre portée, angles peu arrondis sur les
+surfaces et pilule sur les boutons, pied de page noir, espacement généreux.
+
+Le texte posé sur un aplat vert est en encre `#212529`, comme sur le site : c'est le seul
+choix qui tient le niveau AA exigé au §7.5 (7,4:1 contre 2,2:1 pour du blanc). La valeur est
+isolée dans le jeton `--sur-vert`.
+
+#### Thème « sombre »
+
+Palette d'origine de l'application : vert `#2E6B3E`, vert foncé `#1E4A2A`, lime `#A2D95A`,
+crème `#F3F7EC`, encre `#1E3A16`, doré `#E0A82E`. Fond vert profond en dégradé, carte crème
+flottante arrondie et ombrée, en-tête verte, pied de page clair, titres vert foncé, police
+Segoe UI. Le texte posé sur le vert y est blanc (6,3:1, conforme).
+
+#### Logos
+
+Les deux logos officiels servent, un par thème : le carré couleur (`logo-craaq-moyeu.jpg`)
+sur l'en-tête claire, le favicon et le moyeu de la roue ; l'horizontal blanc
+(`logo-craaq.png`) sur l'en-tête verte du thème sombre. Chacun est invisible sur le fond
+de l'autre : c'est le CSS qui choisit.
 
 ---
 

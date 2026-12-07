@@ -13,6 +13,7 @@ réservée à l’administration. Définition complète :
 | `accueil_titre` | `text` | Titre de l’écran d’accueil |
 | `accueil_texte` | `text` | Texte d’accueil ; `{seuil}` est remplacé à l’affichage |
 | `seuil_reussite` | `smallint` | Pourcentage requis pour débloquer la roue (0 à 100) |
+| `theme` | `text` | Thème de l’interface : `clair` (défaut) ou `sombre`. Migration 0007 |
 | `mailchimp_url` | `text` | Adresse du formulaire d’inscription (doit commencer par `https://`) |
 | `mailchimp_param_lot` | `text` | Paramètre d’URL recevant le lot gagné. `NULL` = lot non transmis |
 | `maj_le` | `timestamptz` | Horodatage de la dernière modification |
